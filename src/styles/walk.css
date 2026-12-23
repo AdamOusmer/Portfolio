@@ -1,0 +1,89 @@
+.walk {
+  :is(h1, h2, p) { margin: 0; }
+  h1 { font: 400 clamp(56px, 7vw, 112px)/1 var(--display); letter-spacing: -.02em; }
+  h2 { font: 400 clamp(32px, min(3.7vw, 6.4svh), 62px)/1.04 var(--display); letter-spacing: -.02em; text-wrap: balance; }
+  .chapter p { max-width: 27em; margin-top: 14px; font-size: clamp(17px, 1.35vw, 21px); line-height: 1.45; text-wrap: pretty; }
+  .date { color: var(--accent); }
+  .places { display: flex; flex-wrap: wrap; gap: 0 28px; }
+  .places a { display: inline-flex; align-items: center; min-height: 44px; }
+
+  &:not(.live) {
+    background: linear-gradient(var(--sky-high), var(--sky-near));
+    color: var(--sky-ink);
+    .date { margin-bottom: 8px; color: var(--sky-accent); }
+    .chapter { width: var(--column); margin: 0 auto; padding-top: clamp(56px, 9svh, 96px); }
+    .chapter:last-of-type { padding-bottom: 72px; }
+    :is(canvas, nav, .back, .marks) { display: none; }
+  }
+
+  &.live {
+    --side: max(var(--edge), 50% - 700px);
+
+    .frame { position: relative; height: 100svh; touch-action: pinch-zoom; overflow: clip; background: var(--still, var(--paper)); }
+    canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity var(--calm); }
+    &.ready canvas { opacity: 1; }
+
+    .chapter { position: absolute; top: 50%; left: var(--side); width: min(34vw, 27em); color: var(--sky-ink); translate: 0 -50%; opacity: 0; visibility: hidden; transition: opacity var(--quick), visibility 0s var(--quick); }
+    article.chapter { left: auto; right: var(--side); }
+    article.chapter p:not(.date, .places) { margin-top: 18px; }
+    .chapter.current { opacity: 1; visibility: visible; transition: opacity var(--calm) .95s; }
+    .chapter > * { transform: translateY(20px); transition: transform 0s var(--quick); }
+    .current > * { transform: none; transition: transform var(--slow) .9s var(--ease-surface); }
+    .date { margin: 0 0 12px; color: var(--sky-accent); }
+    :root.opening & .hello { opacity: 0; }
+    @media (max-height: 760px) and (min-aspect-ratio: 19/20) { article.chapter { top: 43%; } }
+    .chapter.hello { top: clamp(20px, 3.6svh, 40px); width: max-content; max-width: calc(100% - 2 * var(--edge)); translate: none; }
+
+    .marks > a {
+      position: absolute;
+      top: 0;
+      left: 0;
+      display: grid;
+      padding: 10px 14px;
+      margin: -72px 0 0;
+      transform: translateX(-100%);
+      color: var(--sky-ink);
+      text-align: right;
+      white-space: nowrap;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity var(--quick), visibility 0s var(--quick);
+    }
+    .marks > .right { transform: none; text-align: left; }
+    .marks > a > * { transition: opacity var(--quick); }
+    @media (hover: hover) { .marks:has(a:hover) > a:not(:hover) > * { opacity: .5; } }
+    .marks b { font-size: clamp(20px, 1.6vw, 26px); font-weight: 400; line-height: 1.2; }
+    .marks span { font-size: 15px; }
+    &.whole.ready .marks > a { opacity: 1; visibility: visible; transition: opacity var(--calm) calc(.6s + var(--order) * .07s); }
+
+    .back { position: absolute; z-index: 2; top: clamp(20px, 3.6svh, 40px); left: var(--edge); color: var(--sky-ink); transition: opacity var(--calm) .2s; }
+    &.whole .back { visibility: hidden; opacity: 0; transition: opacity var(--quick), visibility 0s var(--quick); }
+
+    nav { position: absolute; z-index: 2; bottom: max(10px, env(safe-area-inset-bottom)); left: var(--side); color: var(--quiet); }
+    &.climbing nav { --ink: var(--sky-ink); color: var(--sky-ink); }
+    .tools .painted-button { margin-top: 26px; }
+
+    @media (max-aspect-ratio: 19/20) {
+      --side: var(--edge);
+      h1 { font-size: clamp(36px, 9vw, 84px); }
+      .marks { display: none; }
+      .chapter, article.chapter { inset: auto var(--side) calc(max(10px, env(safe-area-inset-bottom)) + 62px); width: auto; translate: none; }
+      :root.opening & .hello { opacity: 0; }
+    .chapter.hello { top: clamp(20px, 3.6svh, 40px); bottom: auto; }
+      .chapter.tools { top: 100px; bottom: auto; }
+      nav {
+        right: 0;
+        left: 0;
+        gap: 22px;
+        padding-inline: var(--side);
+        overflow-x: auto;
+        scrollbar-width: none;
+        touch-action: pan-x;
+        font-size: 15px;
+        mask: linear-gradient(90deg, transparent, #000 var(--side) calc(100% - var(--side)), transparent);
+        &::-webkit-scrollbar { display: none; }
+        a:focus-visible { outline-offset: -2px; }
+      }
+    }
+  }
+}

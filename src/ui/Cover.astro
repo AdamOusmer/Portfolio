@@ -1,0 +1,15 @@
+---
+import type { Post } from '../posts';
+import Clouds from './Clouds.astro';
+
+interface Props { post: Post; sizes: string; alt?: string; first?: boolean }
+const { post, sizes, alt = '', first = false } = Astro.props;
+---
+
+<Clouds shape={post.data.clouds} twirl={false} class="cover" alt={alt} widths={[800, 1200, 1800]} sizes={sizes} first={first} />
+
+<style>
+  .cover { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border-radius: var(--corner-l); background: var(--sheet-paper); view-transition-class: cover; }
+  .cover :global(:is(img, canvas)) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  .cover :global(canvas[hidden]) { display: none; }
+</style>

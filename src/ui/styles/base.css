@@ -1,0 +1,36 @@
+html { scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
+
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+
+a { border-radius: var(--corner-s); color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+
+.label, .prose a {
+  --line: 0%;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor var(--line), transparent);
+  text-decoration-thickness: max(1px, .022em);
+  text-underline-offset: .24em;
+  transition: text-decoration-color var(--quick);
+}
+.link > .label, .prose a { --line: 40%; }
+[aria-current] > .label, .prose a:focus-visible, a:not(.links *):focus-visible .label { --line: 100%; }
+
+.links a { transition: opacity var(--quick), color var(--quick); }
+.links [aria-current] { color: var(--ink); }
+
+@media (hover: hover) {
+  .prose a:hover, a:not(.links *):hover .label { --line: 100%; }
+  .links:has(a:is(:hover, :focus-visible)) a:not(:hover, :focus-visible) { opacity: .5; }
+}
+
+.roll { display: block; height: 1.4em; line-height: 1.4; overflow: hidden; }
+.roll > span { display: block; transition: transform var(--calm) var(--ease-surface); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .surface { animation: surface var(--slow) calc(var(--order, 0) * 80ms) var(--ease-surface) both; }
+}
+@keyframes surface { from { opacity: 0; transform: translateY(var(--lift, 24px)); } }
+
+/* `fresh` lasts until the first paint. What that paint can do without starts loading right after it. */
+.fresh body * { font-weight: 400 !important; }

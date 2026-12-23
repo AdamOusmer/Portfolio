@@ -1,0 +1,29 @@
+---
+import type { Row } from '../../cv';
+
+type Props = Pick<Row, 'city' | 'href'> & { name: string; detail: string; when?: string };
+const { name, detail, city, when, href } = Astro.props;
+---
+
+<li>
+  <a class="entry" href={href}>
+    <span class="name">{name}</span>
+    <span class="detail"><span>{detail}</span>{city && <span>{city}</span>}</span>
+    {when && <span class="when">{when}</span>}
+  </a>
+</li>
+
+<style>
+  .entry {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 20px;
+    row-gap: 3px;
+    padding-block: 15px;
+    color: var(--sheet-quiet);
+    line-height: 1.45;
+  }
+  .name { color: var(--sheet-ink); font-weight: 500; }
+  .detail { grid-row: 2; grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 20px; text-wrap: pretty; }
+  .when { font-variant-numeric: tabular-nums; white-space: nowrap; }
+</style>

@@ -1,8 +1,9 @@
 ---
-title: "The Bagel Logs"
+title: "The Everything Bagel"
 description: "Over-engineering a Twitch Bot"
-pubDate: 2026-05-20T00:00:00-04:00
-heroImage: "/itsbagelbot/BagelBot-Logo.png"
+clouds: emblem
+coverAlt: "The ItsBagelBot logo, a green bagel cut in two, above a lake at sunset"
+pubDate: 2026-12-22T00:00:00-05:00
 ---
 
 It all started with a ridiculously simple request. A friend of mine wanted a way to handle Spotify song requests
@@ -61,7 +62,7 @@ modules, everything needed everything else in a specific way. I was not using an
 even have access to the project, meaning that I was pasting files one by one into the browser, killing the agent's
 context.
 
-## 3. The Distributed TakeOff
+## 3. The Distributed Takeoff
 
 I quickly realized that trying to scale this tightly coupled, terminal-bound Python monolith into a multi-tenant
 platform was a recipe for disaster. The AI had done exactly what I asked, but without the wider context of my
@@ -78,10 +79,9 @@ I wanted to avoid.
 
 I looked into the alternatives. While experimental no-GIL Python builds (like those available via `uv`) exist, they just
 aren't stable enough yet to handle this kind of high-throughput production load. Another option was brute-forcing
-horizontal scalability—using KEDA to dynamically spin up new pods to balance the load and bypass the GIL entirely. The
+horizontal scalability, using KEDA to dynamically spin up new pods to balance the load and bypass the GIL entirely. The
 problem? Python's startup time is simply too slow. When a massive raid hits a Twitch channel, you can't afford sluggish
-cold starts; you need a system that can react instantly. Trying to hack around these limitations was exactly the kind of
-operational overhead I wanted to avoid.
+cold starts; you need a system that can react instantly.
 
 Beyond the language-level constraints, the framework itself was fighting me. I had originally built on top of TwitchIO,
 which was fine for a simple script but proved fatal for a resilient platform. It heavily abstracted the network layer,
@@ -89,11 +89,104 @@ meaning it didn't give me direct access to the websockets. Worse, it lacked prop
 absolutely no way to reliably check the actual status of the socket. If a connection silently dropped, the bot just sat
 there, completely in the dark.
 
+So I split the work between two languages and put a message bus in the middle.
+
+**Go runs the services.** It handles a lot of work at once without needing much memory, and a new copy starts quickly.
+That is what makes scaling with KEDA reasonable this time.
+
+**Elixir holds the connection to Twitch.** It runs on the Erlang virtual machine, which was built for telephone
+networks, so long-lived connections are exactly what it is good at. Every websocket is its own small supervised process.
+If one crashes, its supervisor starts another. And this time I own the socket, `session_reconnect` included.
+
+**NATS carries everything in between.** Services never call each other directly. They publish a message, or they ask a
+question on the bus and wait for the answer.
+
+A chat message now makes a short trip. Ingress receives it from Twitch and puts it on the bus. Sesame, the engine, reads
+it and decides what to do (yes, like the seeds). Outgress sends the reply back to Twitch. I can update any of the three
+without touching the other two.
+
+The data is split the same way. Users, commands, modules, loyalty points: each has one owner with its own MySQL schema,
+and no other service is allowed to read its tables. If you want something, you ask the owner. Asking several owners for
+every chat message would be slow, so another service, the projector, keeps a ready-to-read copy in Valkey.
+
+My decision log dates the rewrite to December 25, 2025. That tells you how my Christmas went.
+
 ## 4. Infrastructure & Cluster Topology
+
+My first cluster was a single machine: one k3s node on Oracle Cloud, set up in May. Before the new bot could answer its
+first message, that machine was already running an API gateway, a service mesh, intrusion detection and a monitoring
+stack. I had built the airport before the plane.
+
+Today there are four machines. A small ARM node runs the Kubernetes control plane, and three Intel workers run the bot.
+The parts a stream depends on (ingress, Sesame, outgress, NATS and Valkey) each have three copies, spread across the
+workers. The goal is simple: I should be able to lose a worker in the middle of a stream without losing the bot. When
+messages start to pile up, KEDA adds more copies of Sesame and outgress.
+
+Releases go through Git. A release builds the images and writes their exact versions in the repository, then Flux makes
+the cluster match. Rolling back is just another commit.
+
+Not every improvement was an addition. I had installed Linkerd, a service mesh, to encrypt the traffic between my
+services. By July, NATS was encrypting its own traffic and the machines were already talking over an encrypted private
+network. The mesh was one more proxy to run and upgrade, protecting things that were already protected. So I removed it.
+
+## 5. When Every Check Is Green
+
+Remember the TwitchIO bot, sitting there in the dark after a dropped connection? In July, I built a much more expensive
+version of the same bug.
+
+Twitch splits its events across several websockets, called shards. During a routine deploy, two copies of the same shard
+were alive for a moment. Twitch sends events to whichever copy connected last. My code kept the other one.
+
+Nothing crashed. The socket I kept was open and still receiving its keepalives, so every check I had was green. But two
+shards were silently dropping everything Twitch sent them, and it lasted more than 90 minutes.
+
+The mistake was asking my own service if it was healthy. Only Twitch knew the answer. Now ingress asks Twitch for the
+state of every shard, every 15 seconds, and replaces the ones that are not working.
+
+In August, I did it to myself again. I wanted every service to present a certificate before talking to Valkey, and I had
+planned it carefully in two steps: first give everyone a certificate, then start requiring it. Two commits, in the right
+order, in one pull request.
+
+Then I squashed the pull request when I merged it. Two careful steps became one deploy, and Valkey started refusing
+services that had not received their certificate yet. Gossip, the service that talks to Spotify and the other external
+APIs, crashed in a loop and took the chat commands down with it. So much for decoupling.
+
+I reverted the second step and turned it on later, once every service had its certificate. If two changes have to happen
+in order, they need to be two deploys.
 
 ## 6. What's Next & Lessons Learned
 
-## 7. Conclusion 
+**Build for many users from the first day.** Starting with one channel felt faster. It is the decision that cost me the
+whole first version.
 
+**Don't delegate the architecture.** The AI was fast, and the code it wrote did what I asked. The problem was that I had
+also let it choose the shape of the project, and it could not see where I was going. That part was my job.
 
+**Splitting a system does not remove its problems.** It trades them. I no longer edit seven files to change one, but I
+now have to think about messages that arrive twice, copies of data that are slightly old, and services that start in the
+wrong order. For one channel, the little Python script was the right answer.
 
+**Rewrites are not always progress.** The dashboard started in Go, moved to SvelteKit, and is now back in Go with Svelte
+pages. I learned a lot. I also wrote it three times.
+
+As for what's next, moderation is the big one. I built an engine for it, then took it out of the bot, and I want it to
+come back as its own service. There is also a desktop app. For now, it has a very nice sign-in screen, and nothing
+behind it.
+
+## 7. Conclusion
+
+ItsBagelBot came out of beta in December 2026, thirteen months after the first commit.
+
+![The ItsBagelBot home page, with three small characters standing under northern lights](../../assets/home/itsbagelbot.webp)
+
+Alerts, custom commands and song requests now live in one place, with one dashboard. Of the four bots I was running, only
+the moderation one still has a reason to exist, and I'm working on it.
+
+Did a Twitch bot need two languages, a message bus and a Kubernetes cluster? No. A friend asked me for song requests, and
+a script would have done the job. But I wanted to learn how to build a system like this one, and no course would have
+given me a real outage to fix.
+
+If you stream, you can add it to your channel at [itsbagelbot.com](https://itsbagelbot.com). If you would rather read the
+code, it is [on GitHub](https://github.com/AdamOusmer/ItsBagelBot).
+
+And yes, it does song requests.

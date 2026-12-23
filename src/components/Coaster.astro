@@ -1,0 +1,57 @@
+---
+import Skiff from './Skiff.astro';
+---
+
+<div class="coaster" aria-hidden="true" hidden>
+  <div class="swell"><div class="water"></div></div>
+  <Skiff loading="lazy" />
+</div>
+
+<script>
+  import { onPage } from '../crossing/page';
+  import { setupCoaster } from '../layouts/coast';
+  onPage('.coaster', setupCoaster);
+</script>
+
+<style>
+  .coaster {
+    --shoal: 9px;
+    --length: min(76px, (var(--edge) - var(--shoal) - 8px) * 2.1);
+    position: fixed;
+    top: 0;
+    right: var(--shoal);
+    z-index: 6;
+    /* With no size of its own the boat is scaled to nothing while pages change. */
+    width: 1px;
+    height: 1px;
+    margin-right: -1px;
+    pointer-events: none;
+    transform-origin: 0 0;
+    will-change: transform;
+    view-transition-name: coaster;
+  }
+  :global(::view-transition-group(coaster)) { z-index: 2; }
+  .swell {
+    position: absolute;
+    top: -3px;
+    left: calc(var(--length) * -1.7);
+    width: calc(var(--length) * 3.4);
+    height: calc(var(--shoal) + 4px);
+    overflow: hidden;
+    mask: linear-gradient(90deg, transparent, #000 32% 68%, transparent);
+  }
+  .water {
+    position: absolute;
+    inset: 0 0 0 -62px;
+    background: linear-gradient(color-mix(in srgb, var(--sheet-strong) 30%, var(--sky-high)), color-mix(in srgb, var(--sheet-strong) 62%, var(--sky-high)));
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 62 14'%3E%3Cpath d='M0 3C9 3 12 .6 20 .6S33 4 42 4 54 3 62 3V14H0z'/%3E%3C/svg%3E") 0 0 / 62px 14px repeat-x;
+    will-change: transform;
+  }
+  .coaster :global(.hull) { animation: rock 4.8s ease-in-out infinite alternate; }
+  @keyframes rock {
+    from { translate: 0 -.6px; rotate: -1.8deg; }
+    to { translate: 0 .8px; rotate: 1.8deg; }
+  }
+  @media (prefers-reduced-motion: reduce) { .coaster :global(.hull) { animation: none; } }
+  @media (max-width: 799px) { .coaster { display: none; } }
+</style>

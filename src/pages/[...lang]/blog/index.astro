@@ -1,0 +1,45 @@
+---
+import type { Lang } from '../../../i18n';
+import Lake from '../../../ui/Lake.astro';
+import LakePreload from '../../../ui/LakePreload.astro';
+import PostCard from '../../../ui/PostCard.astro';
+import Preload from '../../../ui/Preload.astro';
+import Layout from '../../../layouts/Layout.astro';
+import { shapes } from '../../../clouds';
+import { newestFirst } from '../../../posts';
+
+export function getStaticPaths() {
+  return [{ params: { lang: undefined } }, { params: { lang: 'fr' } }];
+}
+
+const lang: Lang = Astro.params.lang === 'fr' ? 'fr' : 'en';
+const words = {
+  en: { title: 'Blog, Adam Ousmer', description: 'What I’ve built and how it works', h1: 'Blog' },
+  fr: { title: 'Blogue, Adam Ousmer', description: 'Ce que j’ai construit, et comment ça marche', h1: 'Blogue' },
+}[lang];
+const posts = await newestFirst();
+---
+
+<Layout lang={lang} bilingual footer="lake" title={words.title} description={words.description}>
+  <LakePreload slot="head" sizes="max(125vw, 125svh)" />
+  <Preload slot="head" files={[shapes.lake.flow.src, shapes.lake.light.src]} />
+  <main>
+    <Lake />
+    <div class="content">
+      <h1 class="surface">{words.h1}</h1>
+      <ul role="list">
+        {posts.map((post, index) => <li style={`--order: ${index + 1}`}><PostCard post={post} surface lang={lang} /></li>)}
+      </ul>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  main { min-height: calc(100svh - 100px); }
+  .content { position: relative; width: var(--column); margin-inline: auto; padding-block: clamp(88px, 13svh, 160px) clamp(56px, 7vw, 104px); transition: opacity 1.4s cubic-bezier(.4, 0, .2, 1); }
+  :global(.opening) .content { opacity: 0; }
+  h1 { margin: 0; color: var(--sky-ink); font-size: clamp(56px, 7vw, 112px); font-family: var(--display); font-weight: 400; line-height: 1; letter-spacing: -.02em; }
+  ul { display: grid; gap: 44px clamp(20px, 2.4vw, 32px); margin: clamp(28px, 6svh, 64px) 0 0; padding: 0; list-style: none; }
+  ul :global(.cover) { box-shadow: var(--aura); }
+  @media (min-width: 700px) { ul { grid-template-columns: repeat(2, 1fr); } }
+</style>

@@ -1,0 +1,215 @@
+---
+import { Image } from 'astro:assets';
+import portrait from '../../assets/home/portrait.webp';
+import { achievements, education, work } from '../../cv';
+import { addr, type Lang } from '../../i18n';
+import { works } from '../../projects';
+import Link from '../../ui/Link.astro';
+import Story from '../Story.astro';
+import More from './More.astro';
+import Row from './Row.astro';
+import Tools from './Tools.astro';
+
+interface Props { lang?: Lang }
+const { lang = 'en' } = Astro.props;
+const words = {
+  en: {
+    about: 'About Adam', onward: 'About me',
+    lead: 'Software engineering student in Montréal.',
+    status: 'Joining Genetec’s cloud security team in January. Looking for a summer 2027 internship.',
+    portraitAlt: 'Ink drawing of Adam, with short dark hair, glasses and a beard',
+    quiet: 'Software engineering student in Montréal',
+    p1s: 'I study at Concordia and run my own studio, ', p1Link: 'Luzir', p1e: '. My Twitch bot lives on a Kubernetes cluster that I manage myself. I also love bagels.',
+    p2s: 'I start at Genetec in January, and I’m looking for a summer 2027 internship. ', p2Link: 'Write to me', p2e: ' about it, or about a project.',
+    achievements: 'Achievements', moreChallenges: 'Learn more about the challenges',
+    work: 'Work', moreJourney: 'Learn more about my journey',
+    education: 'Education',
+    projects: 'Projects', moreProjects: 'Learn more about my projects',
+    tools: 'Tools', moreBagel: 'Learn more about ItsBagelBot',
+  },
+  fr: {
+    about: 'À propos d’Adam', onward: 'À propos de moi',
+    lead: 'Étudiant en génie logiciel à Montréal.',
+    status: 'Dès janvier dans l’équipe de sécurité infonuagique de Genetec. À la recherche d’un stage pour l’été 2027.',
+    portraitAlt: 'Dessin à l’encre d’Adam, cheveux courts et foncés, lunettes et barbe',
+    quiet: 'Étudiant en génie logiciel à Montréal',
+    p1s: 'J’étudie à Concordia et je dirige mon propre studio, ', p1Link: 'Luzir', p1e: '. Mon bot Twitch fonctionne sur un cluster Kubernetes que je gère moi-même. J’adore aussi les bagels.',
+    p2s: 'Je commence chez Genetec en janvier, et je cherche un stage pour l’été 2027. ', p2Link: 'Écrivez-moi', p2e: ' à ce sujet, ou à propos d’un projet.',
+    achievements: 'Réalisations', moreChallenges: 'En savoir plus sur les défis',
+    work: 'Expérience', moreJourney: 'En savoir plus sur mon parcours',
+    education: 'Formation',
+    projects: 'Projets', moreProjects: 'En savoir plus sur mes projets',
+    tools: 'Outils', moreBagel: 'En savoir plus sur ItsBagelBot',
+  },
+}[lang];
+---
+
+<Story label={words.about} title={['Adam', 'Ousmer']} onward={{ label: words.onward, href: '#about' }} count={2}>
+  <Fragment slot="intro">
+    <p class="lead">{words.lead}</p>
+    <p class="status">{words.status}</p>
+  </Fragment>
+  <div class="shots" aria-hidden="true">
+    {works.map(({ data }) => <Image src={data.picture} alt="" widths={[500, 900]} sizes="36vw" loading="eager" fetchpriority="low" />)}
+  </div>
+
+  <div class="column" id="about" slot="over">
+    <header>
+      <Image class="face" src={portrait} alt={words.portraitAlt} width={240} loading="eager" fetchpriority="low" />
+      <h2>Adam Ousmer</h2>
+      <p class="quiet">{words.quiet}</p>
+    </header>
+    <p>{words.p1s}<Link href="https://luzir.ca">{words.p1Link}</Link>{words.p1e}</p>
+    <p>{words.p2s}<Link href={addr(lang, '/contact/')}>{words.p2Link}</Link>{words.p2e}</p>
+
+    <section>
+      <h3>{words.education}</h3>
+      <ul role="list" class="folds links">{education.map(row => <Row name={row.name[lang]} detail={row.detail[lang]} city={row.city} when={row.when[lang]} href={addr(lang, row.href)} />)}</ul>
+    </section>
+    <section>
+      <h3>{words.work}</h3>
+      <ul role="list" class="folds links">{work.map(row => <Row name={row.name[lang]} detail={row.detail[lang]} city={row.city} when={row.when[lang]} href={addr(lang, row.href)} />)}</ul>
+      <More href={addr(lang, '/journey/')}>{words.moreJourney}</More>
+    </section>
+    <section>
+      <h3>{words.achievements}</h3>
+      <ul role="list" class="folds links">{achievements.map(row => <Row name={row.name[lang]} detail={row.detail[lang]} city={row.city} when={row.when[lang]} href={addr(lang, row.href)} />)}</ul>
+      <More href={addr(lang, '/journey/#ivado')}>{words.moreChallenges}</More>
+    </section>
+    <section>
+      <h3>{words.projects}</h3>
+      <ul role="list" class="projects links">{works.map(({ id, data }) => <Row name={data.name} detail={lang === 'fr' ? data.briefFr : data.brief} href={addr(lang, `/projects/#${id}`)} />)}</ul>
+      <More href={addr(lang, '/projects/')}>{words.moreProjects}</More>
+    </section>
+    <section>
+      <h3>{words.tools}</h3>
+      <Tools lang={lang} />
+      <More href="/blog/itsbagelbot/">{words.moreBagel}</More>
+    </section>
+  </div>
+</Story>
+
+<style is:global>
+  .story:has(.column) {
+    --open: 0;
+    --frame: 24px;
+    --side: 56%;
+    /* Moves the owl and the sun into the frame. */
+    --shift: 15%;
+    &.live { height: auto; }
+    .stage { overflow: clip; }
+    .stage { clip-path: inset(calc(var(--open) * var(--frame)) calc(var(--open) * var(--frame)) calc(var(--open) * var(--frame)) calc(var(--open) * var(--side)) round calc(var(--open) * var(--corner-l))); }
+    &.live .hero { translate: calc(var(--open) * var(--shift)); }
+    &.live.started .hero::after { opacity: 0; }
+    .shots { position: absolute; left: calc(var(--side) + 4% - var(--shift)); right: calc(4% + var(--frame) + var(--shift)); bottom: calc(100% - var(--waterline)); height: 40%; overflow: hidden; pointer-events: none; -webkit-box-reflect: below 0 linear-gradient(transparent 60%, #0006); }
+    .shots img { position: absolute; bottom: 0; width: 100%; height: auto; max-height: 100%; object-fit: cover; object-position: top; border-radius: var(--corner-screen) var(--corner-screen) 0 0; translate: 0 102%; transition: translate .4s cubic-bezier(.5, 0, .8, .4); }
+    .shots .up { translate: 0; transition: translate .9s .15s var(--ease-surface); }
+    &:not(.live) .shots { display: none; }
+  }
+  .column {
+    position: relative;
+    z-index: 1;
+    box-sizing: border-box;
+    width: min(540px, 100% - 2 * var(--edge));
+    margin-inline: max(var(--edge), (var(--side) - 540px) / 2) auto;
+    padding-block: 18svh 10svh;
+    --sheet-ink: var(--sky-ink);
+    --sheet-quiet: color-mix(in srgb, var(--sky-ink) 78%, var(--sky-high));
+    color: var(--sheet-ink);
+    line-height: 1.6;
+    :is(h2, h3, p, ul) { margin: 0; padding: 0; }
+    .face { display: block; width: 84px; height: auto; margin-bottom: 20px; }
+    h2 { font-size: 30px; font-weight: 400; line-height: 1.15; letter-spacing: -.02em; }
+    .quiet { color: var(--sheet-quiet); }
+    header { margin-bottom: 36px; }
+    > p + p { margin-top: 20px; }
+    p { text-wrap: pretty; }
+    section { margin-top: 112px; }
+    h3 { margin-bottom: 14px; font-size: 24px; font-weight: 400; letter-spacing: -.015em; }
+    ul { list-style: none; }
+    .surface { --lift: 14px; }
+    .face.surface { animation: ink 2.4s var(--ease-surface) both; }
+  }
+  @media screen { .column .under { opacity: 0; } }
+  @property --soaked { syntax: '<percentage>'; inherits: false; initial-value: 150%; }
+  .column .face { mask-image: radial-gradient(circle at 48% 42%, #000 calc(var(--soaked) - 45%), transparent var(--soaked)); }
+  @keyframes ink { from { --soaked: 0%; } }
+  .live .column { margin-top: 10svh; }
+
+  @media (max-width: 900px), (max-aspect-ratio: 1/1) {
+    .story:has(.column) {
+      .stage { clip-path: inset(0 0 calc(var(--open) * var(--frame)) round 0 0 calc(var(--open) * var(--corner-l)) calc(var(--open) * var(--corner-l))); }
+      &.live .stage { position: relative; }
+      &.live .hero { translate: none; }
+      .shots { display: none; }
+    }
+    .column, .live .column { margin: 0 auto; padding-block: 64px 88px; }
+    .column section { margin-top: 88px; }
+  }
+</style>
+
+<script>
+  import { achievements, education, folded, work } from '../../cv';
+  import { onPage } from '../../crossing/page';
+  import type { Shape } from '../../scene/paper/shapes';
+  import { startStory } from '../../scene/start';
+  import { createStory } from '../../scene/story';
+  import { surfacing } from '../../scene/surfacing';
+  import { landing } from '../../scene/views';
+
+  onPage('.story:has(.column)', (page, signal) => startStory(page, signal, ({ section, title }) => {
+    const objects = [...education, ...work, ...achievements].map(({ shape }) => shape);
+    const shapes = [...new Set([...objects, ...Object.values(folded)])].filter(shape => shape !== undefined);
+    const [opening, beside, shown] = [landing.opening, landing.beside, landing.shown];
+    const chapters = [
+      { word: title, outlook: opening },
+      { word: null, outlook: beside },
+      ...shapes.map(paper => ({ word: null, paper, outlook: shown })),
+    ];
+    const never = [Infinity, Infinity] as [number, number];
+    const story = createStory(section, chapters, {
+      stand: .625,
+      signal,
+      onShow: index => { if (index < 2) queueMicrotask(present); },
+      places: height => [[0, 0], [height * .5, height * .5], ...shapes.map(() => never)],
+    });
+
+    const shots = [...section.querySelectorAll('.shots img')];
+    const pictures = new Map<Element, { shape?: Shape; shot?: Element }>();
+    section.querySelectorAll('.folds li').forEach((row, index) => pictures.set(row, { shape: objects[index] }));
+    section.querySelectorAll('.projects li').forEach((row, index) => {
+      const shape = folded[row.querySelector('a')!.hash.slice(1)];
+      pictures.set(row, shape ? { shape } : { shot: shots[index] });
+    });
+
+    let pointed: Element | null = null;
+    function present() {
+      const started = section.classList.contains('started');
+      const row = started ? pointed : null;
+      const { shape, shot } = (row && pictures.get(row)) ?? {};
+      shots.forEach(each => each.classList.toggle('up', each === shot));
+      if (started) story.peek(shape ? 2 + shapes.indexOf(shape) : 1);
+    }
+    function point(row: Element | null) {
+      pointed = row;
+      present();
+    }
+    for (const row of pictures.keys()) {
+      row.addEventListener('pointerenter', event => { if ((event as PointerEvent).pointerType === 'mouse') point(row); });
+      row.addEventListener('focusin', () => point(row));
+      row.addEventListener('focusout', () => point(null));
+    }
+    section.querySelectorAll('.column ul').forEach(list => list.addEventListener('pointerleave', () => point(null)));
+
+    surfacing([...section.querySelectorAll<HTMLElement>('.column > p, .column header > *, .column section > :is(h3, p), .column li:not(.tools li), .tools .group')], signal);
+
+    const open = () => {
+      const part = Math.min(1, Math.max(0, scrollY / (innerHeight * .6)));
+      section.style.setProperty('--open', (part * part * (3 - 2 * part)).toFixed(4));
+    };
+    addEventListener('scroll', open, { passive: true, signal });
+    addEventListener('resize', open, { signal });
+    open();
+    return story;
+  }));
+</script>

@@ -1,0 +1,48 @@
+---
+interface Props { sections: { slug: string; text: string }[] }
+const { sections } = Astro.props;
+---
+
+<nav aria-label="On this page" class="sections links">
+  <ol role="list">
+    {sections.map(({ slug, text }) => <li><a href={`#${slug}`}><span class="label">{text}</span></a></li>)}
+  </ol>
+</nav>
+
+<script>
+  import { onPage } from '../crossing/page';
+
+  onPage('.sections', (list, signal) => {
+    const links = new Map([...list.querySelectorAll('a')]
+      .map(link => [decodeURIComponent(link.hash.slice(1)), link]));
+    const headings = [...links.keys()].map(id => document.getElementById(id)!);
+
+    function mark() {
+      const current = headings.findLast(heading => heading.getBoundingClientRect().top < innerHeight * .35);
+      for (const [id, link] of links) {
+        if (id === current?.id) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      }
+    }
+    addEventListener('scroll', mark, { passive: true, signal });
+    mark();
+  });
+</script>
+
+<style>
+  nav { max-width: 700px; margin-inline: auto; }
+  ol { margin: 0 0 48px; padding: 0; list-style: none; }
+  a {
+    display: block;
+    width: fit-content;
+    padding-block: 6px;
+    color: var(--quiet);
+    font-size: 17px;
+    line-height: 1.35;
+  }
+  .sections.links:has(a:is(:hover, :focus-visible)) a:not(:hover, :focus-visible) { opacity: .88; }
+  @media (min-width: 1200px) {
+    nav { position: sticky; top: 96px; align-self: start; margin: 0; }
+    ol { margin: 0; }
+  }
+</style>

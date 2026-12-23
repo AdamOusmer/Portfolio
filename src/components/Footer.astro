@@ -1,0 +1,143 @@
+---
+import { addr, other, otherAddress, type Lang } from '../i18n';
+import { email, pages, profiles, work } from '../links';
+import Clouds from '../ui/Clouds.astro';
+import Boat from '../ui/drawings/Boat.astro';
+import Link from '../ui/Link.astro';
+import Links from '../ui/Links.astro';
+
+interface Props {
+  /** One line over a scene that fills the screen. */
+  overScene?: boolean;
+  /** Opens with the painted lake, below a page with a sky of its own. */
+  shore?: boolean;
+  lang?: Lang;
+}
+const { overScene = false, shore = false, lang = 'en' } = Astro.props;
+const write = { en: 'Write to me', fr: 'Écrivez-moi' };
+const backToTop = { en: 'Back to top', fr: 'En haut' };
+const groups = [
+  { title: { en: 'Pages', fr: 'Pages' }, links: pages.map(({ name, href }) => ({ name: name[lang], href: addr(lang, href) })) },
+  { title: { en: 'Things I run', fr: 'En ligne' }, links: work.map(({ name, href }) => ({ name: name[lang], href })) },
+  { title: { en: 'Elsewhere', fr: 'Ailleurs' }, links: profiles.map(({ name, href }) => ({ name: name[lang], href })) },
+];
+const languageLink = { href: otherAddress(Astro.url.pathname, lang), lang: other(lang), name: other(lang) === 'fr' ? 'Français' : 'English' };
+---
+
+{overScene ? (
+  <footer class="over">
+    <span>Montréal, Québec</span>
+    <div class="trailing">
+      <Links label="Profiles" links={profiles.map(({ name, href }) => ({ name: name[lang], href }))} />
+      <a class="language" href={languageLink.href} lang={languageLink.lang} hreflang={languageLink.lang}><span class="label">{languageLink.name}</span></a>
+    </div>
+  </footer>
+) : (
+  <footer class:list={['full', { shore }]}>
+    {shore && (
+      <div class="lake">
+        <Clouds shape="lake" water="harbor" twirl={false} class="art" sizes="max(100vw, 125svh)">
+          <Boat class="boat" afloat width={520} loading="lazy" />
+          <Boat class="boat mirrored" afloat width={520} loading="lazy" />
+        </Clouds>
+      </div>
+    )}
+    <div class="content">
+      <div class="call">
+        <a class="write" href={addr(lang, '/contact/')}><span class="label">{write[lang]}</span></a>
+        <Link class="line" href={`mailto:${email}`}>{email}</Link>
+      </div>
+      {groups.map(({ title, links }) => (
+        <nav class="links" aria-label={title[lang]}>
+          <p>{title[lang]}</p>
+          <ul role="list">{links.map(({ name, href }) => <li><a class="line" href={href}><span class="label">{name}</span></a></li>)}</ul>
+        </nav>
+      ))}
+      <div class="end">
+        <span>Adam Ousmer, Montréal</span>
+        <div class="trailing">
+          <Link class="line" href="#top">{backToTop[lang]}</Link>
+          <a class="line language" href={languageLink.href} lang={languageLink.lang} hreflang={languageLink.lang}><span class="label">{languageLink.name}</span></a>
+        </div>
+      </div>
+    </div>
+  </footer>
+)}
+
+<style>
+  .over {
+    position: absolute;
+    top: calc(max(100svh, 560px) - max(18px, env(safe-area-inset-bottom)) - 44px);
+    inset-inline: var(--edge);
+    z-index: 3;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--ink);
+    view-transition-name: footer;
+    transition: opacity 1.4s .25s cubic-bezier(.4, 0, .2, 1);
+    will-change: opacity;
+  }
+  :global(.opening) .over { opacity: .002; }
+
+  .full { position: relative; background: var(--paper); color: var(--ink); }
+  .content {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) repeat(3, max-content);
+    gap: 48px clamp(40px, 5.5vw, 96px);
+    width: var(--column);
+    margin-inline: auto;
+    padding-block: clamp(56px, 9vh, 104px) max(24px, env(safe-area-inset-bottom));
+  }
+  .write { display: block; width: fit-content; margin-left: -.03em; font-family: var(--display); font-size: clamp(48px, 6.6vw, 112px); font-weight: 400; line-height: 1; letter-spacing: -.03em; filter: var(--bloom); }
+  .line { display: inline-flex; align-items: center; min-height: 36px; }
+  .call .line { margin-top: 18px; font-size: clamp(18px, 1.4vw, 22px); }
+  nav p { margin: 0 0 6px; color: var(--quiet); }
+  ul { margin: 0; padding: 0; list-style: none; }
+  .end { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; margin-top: 24px; color: var(--quiet); }
+  .trailing { display: flex; white-space: nowrap; align-items: center; gap: clamp(16px, 2.4vw, 36px); }
+  .language { color: var(--quiet); }
+
+  .shore { background: none; }
+  .shore .content { padding-top: 0; }
+  .shore::before { content: ''; position: absolute; inset: calc(var(--sky) + var(--tall) * .311 - 2px) 0 0; background: var(--paper); }
+  .shore { --tall: max(56.25vw, 70svh); --sky: calc(var(--tall) * .5); }
+  .lake { position: relative; height: calc(var(--sky) + var(--tall) * .22); }
+  .lake :global(.art) {
+    position: absolute;
+    top: calc(var(--sky) - var(--tall) * .689);
+    left: 50%;
+    height: var(--tall);
+    aspect-ratio: 16 / 9;
+    translate: -50%;
+    mask: linear-gradient(transparent 19%, #000 52%);
+  }
+  .lake { overflow-x: clip; }
+  .lake :global(.art > :is(img:first-child, canvas)) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  .lake :global(.art > canvas[hidden]) { display: none; }
+  .lake :global(.art::after) { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 72%, var(--paper) 99.5%); }
+  :global(:root:not(.morning)) .lake :global(.art) { mask: linear-gradient(transparent 19%, #000 27%); }
+  :global(:root:not(.morning)) .lake { isolation: isolate; }
+  :global(:root:not(.morning)) .lake::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--sky);
+    background: linear-gradient(var(--paper) 2%, var(--sheet-strong) 22%, color-mix(in srgb, var(--sheet-strong) 45%, var(--sky-high)) 45%, white 80%);
+    mix-blend-mode: multiply;
+    pointer-events: none;
+  }
+  .boat { --afloat: 26%; --hull: 15.4%; position: absolute; left: 49%; bottom: calc(var(--afloat) - var(--hull) * var(--boat-draft)); z-index: 1; width: 13%; }
+  .lake :global(.moored:has(> canvas:not([hidden])) > .boat) { opacity: 0; }
+  .mirrored { bottom: calc(var(--afloat) - var(--hull) * (1 - var(--boat-draft))); scale: 1 -1; opacity: .34; filter: blur(2px); mask: linear-gradient(transparent 22%, #000 72%); }
+
+  @media (max-width: 900px), (max-aspect-ratio: 1/1) {
+    .content { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 24px; }
+    .call { grid-column: 1 / -1; }
+    .line { min-height: 44px; }
+    .end { margin-top: 0; }
+    .boat { left: 45%; }
+  }
+  @media (max-width: 380px) { .over { font-size: 14px; } }
+</style>

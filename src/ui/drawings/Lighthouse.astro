@@ -1,0 +1,8 @@
+---
+import painting from '../../assets/drawings/lighthouse.webp';
+import Drawing, { type Placement } from './Drawing.astro';
+
+type Props = Placement;
+---
+
+<Drawing painting={painting} lamp={[.497, .655]} {...Astro.props} />

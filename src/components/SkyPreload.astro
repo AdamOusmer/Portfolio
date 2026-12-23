@@ -1,0 +1,6 @@
+---
+import { preloads } from '../scene/skies';
+import Preload from '../ui/Preload.astro';
+---
+
+{preloads.map(sky => <Preload {...sky} />)}

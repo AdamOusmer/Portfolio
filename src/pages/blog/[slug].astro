@@ -1,0 +1,108 @@
+---
+import { render } from 'astro:content';
+import { getImage } from 'astro:assets';
+import { shapes } from '../../clouds';
+import Coaster from '../../components/Coaster.astro';
+import Cover from '../../ui/Cover.astro';
+import Lake from '../../ui/Lake.astro';
+import LakePreload from '../../ui/LakePreload.astro';
+import Link from '../../ui/Link.astro';
+import PostCard from '../../ui/PostCard.astro';
+import Sections from '../../components/Sections.astro';
+import Layout from '../../layouts/Layout.astro';
+import '../../styles/prose.css';
+import { minutes, newestFirst, published } from '../../posts';
+
+export async function getStaticPaths() {
+  const posts = await newestFirst();
+  return posts.map((post, index) => ({
+    params: { slug: post.id },
+    props: { post, next: posts[(index + 1) % posts.length] },
+  }));
+}
+
+const { post, next } = Astro.props;
+const { title, description, pubDate, clouds, coverAlt } = post.data;
+const { Content, headings } = await render(post);
+const sections = headings.filter(({ depth }) => depth === 2);
+const preview = await getImage({ src: shapes[clouds].painting, width: 1200, format: 'jpg' });
+---
+
+<Layout shore follower={false} opening={false} title={`${title}, Adam Ousmer`} description={description} image={preview.src}>
+  <LakePreload slot="head" sizes="max(125vw, 125svh)" />
+  <Coaster />
+  <main>
+    <Lake />
+    <div class="content">
+      <div class="top">
+        <div class="surface">
+          <Link href="/blog/" arrow="back">All posts</Link>
+          <h1>{title}</h1>
+          <p>{description}</p>
+          <p class="when"><time datetime={pubDate.toISOString()}>{published(post)}</time>, {minutes(post)} min read</p>
+        </div>
+        <Cover post={post} alt={coverAlt} sizes="(min-width: 800px) 50vw, 100vw" first />
+      </div>
+      <div class="page">
+        <Sections sections={sections} />
+        <article class="prose"><Content /></article>
+      </div>
+      {next.id !== post.id && (
+        <section>
+          <div>
+            <h2>Read next</h2>
+            <Link href="/blog/" arrow="on">All posts</Link>
+          </div>
+          <PostCard post={next} />
+        </section>
+      )}
+    </div>
+  </main>
+</Layout>
+
+<style>
+  :global(:root) { --glass: color-mix(in srgb, var(--menu-deep) 70%, transparent); }
+  .content { position: relative; }
+  .page, section {
+    --ink: var(--sky-ink);
+    --quiet: color-mix(in srgb, var(--sky-ink) 78%, var(--sky-high));
+    color: var(--ink);
+    -webkit-text-stroke: .35px;
+  }
+  .top, .page, section { padding-inline: max(var(--edge), (100% - 1400px) / 2); }
+  .top { position: relative; isolation: isolate; display: grid; gap: 28px; padding-top: 96px; }
+  .top::before { content: ''; position: absolute; z-index: -1; inset: 0 0 auto; height: calc(100% + 100px); background: var(--reading-veil); }
+  .top::after { content: ''; position: absolute; z-index: -2; inset: var(--lake-end) 0 -100px; background: var(--paper); }
+  h1 { margin: 22px 0 0; font-size: clamp(42px, 5.4vw, 80px); font-family: var(--display); font-weight: 400; line-height: 1; letter-spacing: -.02em; text-wrap: balance; }
+  .top p { margin: 16px 0 0; font-size: clamp(19px, 1.6vw, 23px); line-height: 1.4; }
+  .top .when { margin-top: 8px; font-size: 17px; }
+  .page {
+    --crest: clamp(18px, 2.6vw, 40px);
+    position: relative;
+    isolation: isolate;
+    margin-top: calc(clamp(32px, 4vw, 56px) + var(--crest));
+    padding-block: clamp(28px, 3.4vw, 48px) clamp(40px, 5vw, 72px);
+  }
+  .page::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: calc(1px - var(--crest)) 0 auto;
+    height: 60svh;
+    background: linear-gradient(color-mix(in srgb, var(--morning) 72%, transparent) 0 0), var(--strokes) 0 0 / 1300px var(--morning);
+    background-blend-mode: normal, soft-light;
+    mask: var(--wave) 0 0 / 100% var(--crest) no-repeat, linear-gradient(#000 60%, transparent) 0 calc(var(--crest) - 1px) / 100% calc(100% - var(--crest) + 1px) no-repeat;
+  }
+  section { display: grid; gap: 24px; padding-block: clamp(32px, 4vw, 56px) clamp(40px, 5vw, 72px); }
+  h2 { margin: 0 0 10px; font-size: clamp(34px, 4vw, 58px); font-family: var(--display); font-weight: 400; line-height: 1.05; letter-spacing: -.02em; }
+  @media (max-width: 799px) {
+    .top::before { background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--paper) 55%, transparent) 60%), var(--reading-veil); }
+  }
+  @media (min-width: 800px) {
+    .top { grid-template-columns: 1fr 1fr; gap: clamp(32px, 4vw, 64px); align-items: center; }
+    section { grid-template-columns: 1fr 1fr; gap: clamp(32px, 4vw, 64px); }
+  }
+  @media (min-width: 1200px) {
+    .page { display: grid; grid-template-columns: 190px minmax(0, 1fr) 190px; gap: 40px; }
+  }
+</style>

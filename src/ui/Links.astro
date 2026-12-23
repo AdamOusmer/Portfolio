@@ -1,0 +1,15 @@
+---
+interface Props {
+  label: string;
+  links: { name: string; href: string }[];
+  class?: string;
+}
+const { label, links, class: name } = Astro.props;
+---
+
+<nav class:list={['links', name]} aria-label={label}>{links.map(({ name, href }) => <a href={href}><span class="label">{name}</span></a>)}</nav>
+
+<style>
+  nav { display: flex; gap: clamp(16px, 2.4vw, 36px); }
+  a { flex: none; display: flex; align-items: center; min-height: 44px; white-space: nowrap; }
+</style>

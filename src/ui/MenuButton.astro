@@ -1,0 +1,37 @@
+---
+import type { Lang } from '../i18n';
+import Button from './Button.astro';
+
+interface Props {
+  /** The id of what it opens. */
+  controls: string;
+  class?: string;
+  lang?: Lang;
+}
+const { controls, class: name, lang = 'en' } = Astro.props;
+const close: Record<Lang, string> = { en: 'Close', fr: 'Fermer' };
+---
+
+<Button class:list={['toggle', name]} aria-label="Menu" aria-expanded="false" aria-controls={controls}>
+  <span class="roll" aria-hidden="true"><span>Menu</span><span>{close[lang]}</span></span>
+</Button>
+
+<style>
+  /* Whatever it opens sets --opened, from 0 to 1, and aria-expanded. */
+  .toggle.toggle {
+    --height: 44px;
+    width: 92px;
+    padding: 0;
+    font-size: 18px;
+    text-align: center;
+  }
+  .toggle.toggle:focus-visible {
+    --ring: calc(max(1 - 5 * var(--opened, 0), 5 * var(--opened, 0) - 4) * 100%);
+    outline-color: rgb(255 255 255 / var(--ring));
+    box-shadow: 0 0 0 6px rgb(11 22 51 / var(--ring));
+  }
+  .roll { --turned: clamp(0, (var(--opened, 0) - .1) * 4, 1); }
+  .roll > span { opacity: calc(1 - 2 * var(--turned)); filter: blur(calc(4px * var(--turned))); transition: transform .5s var(--ease-surface); }
+  .roll > span + span { color: var(--sky-ink); opacity: calc(2 * var(--turned) - 1); filter: blur(calc(4px * (1 - var(--turned)))); }
+  [aria-expanded="true"] .roll > span { transform: translateY(-100%); }
+</style>

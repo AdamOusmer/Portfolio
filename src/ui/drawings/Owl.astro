@@ -1,0 +1,8 @@
+---
+import painting from '../../assets/drawings/owl.webp';
+import Drawing, { type Placement } from './Drawing.astro';
+
+type Props = Placement;
+---
+
+<Drawing painting={painting} bob={.025} {...Astro.props} />

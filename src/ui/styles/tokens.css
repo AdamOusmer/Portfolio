@@ -1,0 +1,32 @@
+:root {
+  --bend: 1;
+  --corner-s: calc(6px * var(--bend));
+  --corner-m: calc(13px * var(--bend));
+  --corner-l: calc(clamp(16px, 1.7vw, 24px) * var(--bend));
+  --corner-screen: calc(1.1vw * var(--bend));
+  --corner-pill: 999px;
+
+  --quick: .25s;
+  --calm: .6s;
+  --slow: 1.1s;
+  --ease-surface: cubic-bezier(.22, 1, .36, 1);
+  --ease-glide: cubic-bezier(.5, 0, .15, 1);
+
+  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 60' preserveAspectRatio='none'%3E%3Cpath d='M0 34C140 4 260 4 400 28s270 30 410 8 250-26 390 -2V60H0z'/%3E%3C/svg%3E");
+
+  --display: 'Luzir Display', Georgia, serif;
+  font-family: 'Luzir Studio', system-ui, sans-serif;
+  font-size: 17px;
+  -webkit-font-smoothing: antialiased;
+
+  --edge: clamp(20px, 4.4vw, 80px);
+  --column: min(1400px, 100% - 2 * var(--edge));
+}
+@media (max-aspect-ratio: 4/5) { :root { --corner-screen: calc(2vw * var(--bend)); } }
+@media (prefers-reduced-motion: reduce) { :root { --calm: 0s; --slow: 0s; } }
+
+/* A squircle cuts less of the corner than a circle does, so it needs a larger radius to look as round. */
+@supports (corner-shape: squircle) {
+  :root { --bend: 1.7; }
+  *, ::before, ::after { corner-shape: squircle; }
+}

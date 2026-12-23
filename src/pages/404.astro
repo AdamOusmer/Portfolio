@@ -1,14 +1,25 @@
 ---
-import { setPageLocale } from '../i18n/setLocale';
-setPageLocale(Astro);
-
-import ErrorLayout from '../layouts/ErrorLayout.astro';
-import { m } from '../paraglide/messages.js';
+import Layout from '../layouts/Layout.astro';
+import Lake from '../ui/Lake.astro';
+import LakePreload from '../ui/LakePreload.astro';
+import Link from '../ui/Link.astro';
 ---
 
-<ErrorLayout
-    title={m.error_404_meta_title()}
-    description={m.error_404_meta_description()}
-    errorCode="404"
-    errorMessage={m.error_404_message()}
-/>
+<Layout overScene opening={false} title="Page not found, Adam Ousmer" description="This page doesn’t exist.">
+  <LakePreload slot="head" sizes="max(125vw, 125svh)" />
+  <main>
+    <Lake />
+    <div class="content">
+      <h1>Page not found</h1>
+      <p>This address leads to open water.</p>
+      <Link href="/" arrow="on">Back to the home page</Link>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  main { height: max(100svh, 560px); }
+  .content { position: relative; width: var(--column); margin-inline: auto; padding-block: clamp(88px, 13svh, 160px) 0; color: var(--sky-ink); }
+  h1 { margin: 0; font: 400 clamp(44px, 5.4vw, 88px)/1 var(--display); letter-spacing: -.02em; }
+  p { margin: 20px 0 10px; font-size: clamp(18px, 1.6vw, 24px); }
+</style>

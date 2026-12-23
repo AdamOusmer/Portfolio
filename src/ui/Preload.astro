@@ -1,0 +1,17 @@
+---
+/** Starts files for a scene as soon as the page has painted once, so that they never hold the first paint back. */
+interface Props {
+  /** Files that a script on this page will fetch as soon as it runs. */
+  files: string[];
+  /** Only on screens that will use them. */
+  media?: string;
+}
+const { files, media } = Astro.props;
+---
+
+<script is:inline define:vars={{ files, media }}>
+  if (!media || matchMedia(media).matches) new PerformanceObserver((_, watch) => {
+    watch.disconnect();
+    for (const href of files) document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'fetch', crossOrigin: 'anonymous', fetchPriority: 'low', href }));
+  }).observe({ type: 'paint', buffered: true });
+</script>

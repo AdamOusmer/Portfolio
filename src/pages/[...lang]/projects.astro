@@ -1,0 +1,55 @@
+---
+import { Image } from 'astro:assets';
+import still from '../../assets/projects/garden.webp';
+import sketch from '../../assets/projects/garden-sketch.webp?inline';
+import Work from '../../components/projects/Work.astro';
+import { addr, type Lang } from '../../i18n';
+import Layout from '../../layouts/Layout.astro';
+import { works } from '../../projects';
+import Link from '../../ui/Link.astro';
+import Links from '../../ui/Links.astro';
+import '../../styles/garden.css';
+
+export function getStaticPaths() {
+  return [{ params: { lang: undefined } }, { params: { lang: 'fr' } }];
+}
+
+const lang: Lang = Astro.params.lang === 'fr' ? 'fr' : 'en';
+const names = new Intl.ListFormat(lang === 'fr' ? 'fr-CA' : 'en', { type: 'conjunction', style: 'long' }).format(works.map(({ data }) => data.name));
+const words = {
+  en: { title: 'Projects, Adam Ousmer', description: `${names}, built by Adam Ousmer.`, h1: 'Projects', back: 'All projects' },
+  fr: { title: 'Projets, Adam Ousmer', description: `${names}, construits par Adam Ousmer.`, h1: 'Projets', back: 'Tous les projets' },
+}[lang];
+---
+
+<Layout lang={lang} bilingual title={words.title} description={words.description} footer={false}>
+  <main>
+    <div class="works" style={`--sketch: url(${sketch})`}>
+      <script is:inline>
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches && matchMedia('(min-height: 560px)').matches && 'WebGL2RenderingContext' in window) document.currentScript.parentElement.classList.add('live');
+      </script>
+      <div class="frame">
+        <Image class="still" src={still} alt="" widths={[900, 1600, 2400]} sizes="max(100vw, 160svh)" loading="lazy" />
+        <canvas aria-hidden="true"></canvas>
+        <h1>{words.h1}</h1>
+        <Link class="back" href={addr(lang, '/projects/')} arrow="back">{words.back}</Link>
+        <Links label={words.h1} links={works.map(({ id, data }) => ({ name: data.name, href: `#${id}` }))} />
+        {works.map(work => <Work work={work} lang={lang} />)}
+      </div>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  :global(:root) { --shore: 80svh; }
+  .still { position: absolute; inset: 0 0 auto; width: 100%; height: 100svh; object-fit: cover; }
+  h1 { position: relative; box-sizing: border-box; width: var(--column); min-height: 100svh; margin: 0 auto; padding-block: clamp(88px, 13svh, 160px) clamp(32px, 6svh, 72px); color: var(--sky-ink); font: 400 clamp(56px, 7vw, 112px)/1 var(--display); letter-spacing: -.02em; }
+  :global(.opening) h1 { opacity: 0; }
+  :global(.live) h1 { min-height: 0; z-index: 1; }
+</style>
+
+<script>
+  import { onPage } from '../../crossing/page';
+  import { startGarden } from '../../scene/garden/garden';
+  onPage('main > .works', startGarden);
+</script>

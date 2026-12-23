@@ -1,0 +1,43 @@
+---
+import { Image } from 'astro:assets';
+import { encoding, paintedWidths, shapes, type Shape } from '../clouds';
+
+/** A painted sky whose clouds turn slowly and catch light. Every cloud on the site is one of these. */
+interface Props {
+  /** `owl` picks the painting that suits the screen. */
+  shape: Shape | 'owl';
+  /** `calm` runs a lake below the clouds and `harbor` one with a boat of its own, `.boat` in the slot. With `none`, a scene of its own draws them. */
+  water?: 'calm' | 'harbor' | 'none';
+  /** Whether the brush strokes turn around the clouds. Off, they keep only their light. */
+  twirl?: boolean;
+  alt?: string;
+  widths?: number[];
+  sizes?: string;
+  /** Loads at once, for a sky that opens the page. */
+  first?: boolean;
+  /** The largest picture of the first view, which loads before the others. */
+  main?: boolean;
+  class?: string;
+}
+const { shape, water = 'calm', twirl = true, alt = '', widths = paintedWidths, sizes = '100vw', first = false, main = false, class: name } = Astro.props;
+---
+
+<painted-clouds shape={shape} water={water} twirl={twirl || undefined} first={first || undefined} class={name}>
+  {shape === 'owl'
+    ? (
+      <picture>
+        <source media="(max-aspect-ratio: 4/5)" srcset={shapes['owl-tall'].painting.src} />
+        <img src={shapes['owl-wide'].painting.src} alt={alt} loading="lazy" />
+      </picture>
+    )
+    : <Image src={shapes[shape].painting} alt={alt} {...encoding} widths={widths} sizes={sizes} loading={first ? 'eager' : 'lazy'} fetchpriority={main ? 'high' : 'low'} />}
+  <slot />
+</painted-clouds>
+
+<style>
+  painted-clouds { display: block; }
+</style>
+
+<script>
+  import '../scene/painted-clouds';
+</script>
