@@ -1,6 +1,7 @@
 import { onLeave } from '../crossing/lifetime';
 import { follow, type Spring } from '../scene/motion';
 import { crossing } from './drift';
+import { onResize } from './steady';
 
 const wave = 62;
 
@@ -44,7 +45,7 @@ export function setupCoaster(boat: HTMLElement, signal: AbortSignal) {
   }
 
   addEventListener('scroll', sail, { passive: true, signal });
-  addEventListener('resize', sail, { signal });
+  onResize(sail, signal);
   onLeave(signal, () => cancelAnimationFrame(frame));
   draw();
   boat.hidden = false;

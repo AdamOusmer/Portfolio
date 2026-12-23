@@ -1,4 +1,15 @@
+@property --svh { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --behind { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --horizon { syntax: '<number>'; inherits: true; initial-value: 66; }
+
 :root {
+  /* What follows the height of the window. `src/layouts/steady.ts` holds these still while a phone scrolls. */
+  --svh: 1svh;
+  --low: 0;
+  --short: 0;
+  /* How far a scene goes on below the window, behind the bar of a phone's browser. */
+  --behind: 0px;
+
   --bend: 1;
   --corner-s: calc(6px * var(--bend));
   --corner-m: calc(13px * var(--bend));
@@ -22,6 +33,8 @@
   --edge: clamp(20px, 4.4vw, 80px);
   --column: min(1400px, 100% - 2 * var(--edge));
 }
+@media (max-aspect-ratio: 4/5) and (max-height: 800px) { :root { --low: 1; } }
+@media (max-aspect-ratio: 4/5) and (max-height: 700px) { :root { --short: 1; } }
 @media (max-aspect-ratio: 4/5) { :root { --corner-screen: calc(2vw * var(--bend)); } }
 @media (prefers-reduced-motion: reduce) { :root { --calm: 0s; --slow: 0s; } }
 

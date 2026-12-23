@@ -1,0 +1,53 @@
+/* iOS Safari draws a page behind its bottom bar as far as the page reaches, but never a `fixed` or `sticky` part of it.
+   The strip behind the clock takes the background colour of the root, until the page is scrolled under it. */
+@supports (-webkit-touch-callout: none) {
+  :root { --strip: var(--sky-high); --foot: var(--paper); transition: background-color var(--calm) var(--ease-surface); }
+  :root:has(.hero) { --strip: color-mix(in srgb, var(--sky-high) 90%, var(--sky-ink)); }
+  :root:has(.walk) { --strip: color-mix(in srgb, var(--sky-high) 53%, var(--sheet-paper)); }
+  :root:has(.walk:not(.live)) { --strip: var(--sky-high); --foot: var(--sky-near); }
+  :root:has(.prose) { --strip: color-mix(in srgb, var(--sky-high) 27%, var(--paper)); }
+  :root.opening:not(:has(.loading.covered)) { --strip: var(--sheet-paper); }
+
+  /* The end of a page shows the root too, below its last line. One step only, because each change repaints the page.
+     Written in full: the build would fold the timeline into `animation`, which Safari does not read. */
+  :root {
+    animation-name: foot;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+    animation-timeline: scroll(root block);
+    animation-range: 50% 100%;
+  }
+  @keyframes foot { from, to { background-color: var(--foot); } }
+
+  :is(.hero > .world, .live > .frame, main:not(:has(.prose)) > .lake, .loading)::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 1;
+    height: 64px;
+    background: linear-gradient(var(--strip), transparent);
+    pointer-events: none;
+  }
+  .loading::before { opacity: 0; transition: opacity var(--calm); }
+  .loading.covered::before { opacity: 1; }
+  .walk.live .chapter { z-index: 1; }
+
+  /* The open menu dims the whole page, also where a `fixed` shade cannot reach. The amount is that of `.dusk`. */
+  .menu + .dusk { position: absolute; }
+  html:root:has(.menu.open) { background-color: color-mix(in srgb, var(--strip) 74%, var(--menu-deep)); }
+
+  /* Safari cuts a page change off above its bar, and gives both strips the same colour while the boat crosses. */
+  html:root:root.passing { background-color: var(--paper); transition-duration: var(--quick); }
+
+  @media (max-aspect-ratio: 4/5) and (max-width: 500px) {
+    /* The bar and the gap around it reach 60px below the largest window. */
+    :root { --behind: calc(100lvh - 100svh + 60px); }
+
+    @media (min-height: 560px) {
+      /* These pages fill the window and have nothing below it but the end of their scene. */
+      :root:has(.over, .walk.live, .works.live) { overflow: hidden; }
+      :root:has(.over) body { padding-bottom: var(--behind); }
+      :is(.walk, .works).live [id] { scroll-margin-top: 100lvh; }
+    }
+  }
+}

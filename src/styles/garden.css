@@ -1,17 +1,17 @@
-.works > .frame { background: linear-gradient(transparent 82svh, var(--paper) 100svh), var(--sketch) 0 0 / 100% 100svh no-repeat; }
+.works > .frame { background: linear-gradient(transparent calc(82 * var(--svh)), var(--paper) calc(100 * var(--svh))), var(--sketch) 0 0 / 100% calc(100 * var(--svh)) no-repeat; }
 .works > .frame > :is(canvas, nav, .back) { display: none; }
 .works.live:not(.waiting) > .frame > .still { display: none; }
 
 .works.live {
   --side: max(var(--edge), 50% - 700px);
 
-  > .frame { position: relative; height: 100svh; touch-action: pinch-zoom; overflow: clip; }
+  > .frame { position: relative; height: calc(100 * var(--svh) + var(--behind)); touch-action: pinch-zoom; overflow: clip; }
   > .frame > canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity var(--calm); }
   &.ready > .frame > canvas { opacity: 1; }
 
   > .frame > h1 {
     position: absolute;
-    top: clamp(20px, 3.6svh, 40px);
+    top: clamp(20px, 3.6 * var(--svh), 40px);
     left: var(--side);
     width: auto;
     padding: 0;
@@ -23,7 +23,7 @@
     display: inline-flex;
     position: absolute;
     z-index: 2;
-    top: clamp(20px, 3.6svh, 40px);
+    top: clamp(20px, 3.6 * var(--svh), 40px);
     left: var(--side);
     color: var(--sky-ink);
     visibility: hidden;
@@ -36,7 +36,7 @@
     display: flex;
     position: absolute;
     z-index: 2;
-    bottom: max(10px, env(safe-area-inset-bottom));
+    bottom: calc(var(--behind) + max(10px, env(safe-area-inset-bottom)));
     left: var(--side);
     color: var(--quiet);
     max-width: calc(100% - 2 * var(--side));
@@ -66,7 +66,7 @@
 
   article > .words {
     position: absolute;
-    top: calc(100% + clamp(16px, 3svh, 32px));
+    top: calc(100% + clamp(16px, 3 * var(--svh), 32px));
     left: var(--side);
     right: var(--side);
     isolation: isolate;
@@ -76,7 +76,7 @@
       content: '';
       position: absolute;
       z-index: -1;
-      inset: -64px calc(-1 * var(--side)) -100svh;
+      inset: -64px calc(-1 * var(--side)) calc(-100 * var(--svh));
       background: linear-gradient(transparent, color-mix(in srgb, var(--paper) 62%, transparent) 84px, color-mix(in srgb, var(--paper) 78%, transparent) 180px);
       pointer-events: none;
     }

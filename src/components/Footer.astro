@@ -67,7 +67,7 @@ const languageLink = { href: otherAddress(Astro.url.pathname, lang), lang: other
 <style>
   .over {
     position: absolute;
-    top: calc(max(100svh, 560px) - max(18px, env(safe-area-inset-bottom)) - 44px);
+    top: calc(max(100 * var(--svh), 560px) - max(18px, env(safe-area-inset-bottom)) - 44px);
     inset-inline: var(--edge);
     z-index: 3;
     display: flex;
@@ -102,7 +102,7 @@ const languageLink = { href: otherAddress(Astro.url.pathname, lang), lang: other
   .shore { background: none; }
   .shore .content { padding-top: 0; }
   .shore::before { content: ''; position: absolute; inset: calc(var(--sky) + var(--tall) * .311 - 2px) 0 0; background: var(--paper); }
-  .shore { --tall: max(56.25vw, 70svh); --sky: calc(var(--tall) * .5); }
+  .shore { --tall: max(56.25vw, 70 * var(--svh)); --sky: calc(var(--tall) * .5); }
   .lake { position: relative; height: calc(var(--sky) + var(--tall) * .22); }
   .lake :global(.art) {
     position: absolute;

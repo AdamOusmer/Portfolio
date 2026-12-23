@@ -27,16 +27,14 @@ const { title, onward } = Astro.props;
 </div>
 
 <style>
-  :global(:root:has(.hero)) { background: var(--paper); }
-  :global(:root) { --horizon: 66; --shore: max(1svh * var(--horizon), 5.6px * var(--horizon)); }
+  :global(:root) { --horizon: 66; --shore: max(var(--svh) * var(--horizon), 5.6px * var(--horizon)); }
   :global(.story) {
-    --title: min(13.84vw, 38svh);
+    --title: min(13.84vw, 38 * var(--svh));
   }
-  .hero, :global(.late) { --waterline: calc(var(--horizon) * 1%); }
   .hero {
+    --waterline: var(--shore);
     position: relative;
-    height: 100svh;
-    min-height: 560px;
+    height: calc(max(100 * var(--svh), 560px) + var(--behind));
     overflow: hidden;
     color: var(--ink);
     font-size: 16px;
@@ -91,19 +89,19 @@ const { title, onward } = Astro.props;
   .intro {
     position: absolute;
     left: var(--edge);
-    top: clamp(96px, 15svh, 180px);
+    top: clamp(96px, 15 * var(--svh), 180px);
     transition: opacity 1.4s cubic-bezier(.4, 0, .2, 1);
     will-change: opacity;
   }
   .intro > :global(p) { margin: 0; }
   .intro > :global(.lead) {
     max-width: 14em;
-    font-size: clamp(22px, 2.1vw, 34px);
+    font-size: calc(clamp(22px, 2.1vw, 34px) - 2px * var(--low));
     line-height: 1.25;
     letter-spacing: -.015em;
     text-wrap: balance;
   }
-  .intro > :global(.status) { margin-top: 20px; max-width: 25em; font-size: clamp(17px, 1.35vw, 22px); line-height: 1.5; text-wrap: balance; }
+  .intro > :global(.status) { margin-top: calc(20px - 10px * var(--low)); max-width: 25em; font-size: clamp(17px, 1.35vw, 22px); line-height: 1.5; text-wrap: balance; }
 
   :global(.opening) .intro { opacity: .002; }
   :global(.opening) .hero::after { opacity: 0; }
@@ -112,7 +110,7 @@ const { title, onward } = Astro.props;
     content: '';
     position: absolute;
     inset: auto 0 0;
-    height: 20%;
+    height: calc(20% + .8 * var(--behind));
     background: linear-gradient(transparent, var(--paper) 97%);
     pointer-events: none;
     transition: opacity 1.2s;
@@ -120,7 +118,7 @@ const { title, onward } = Astro.props;
   .onward {
     position: absolute;
     left: var(--edge);
-    bottom: max(18px, env(safe-area-inset-bottom));
+    bottom: calc(var(--behind) + max(18px, env(safe-area-inset-bottom)));
     z-index: 1;
     display: flex;
     align-items: center;
@@ -130,25 +128,16 @@ const { title, onward } = Astro.props;
   :global(.opening) .onward { opacity: .002; }
 
   @media (max-aspect-ratio: 4/5) {
-    :global(:root) { --horizon: 68; }
+    :global(:root) { --horizon: calc(68 - 6 * var(--short)); }
     :global(.story) {
-      --title: min(25vw, 19svh);
+      --title: min(25vw, (19 - 7 * var(--short)) * var(--svh));
     }
     h1 span { display: block; }
     .waterline > :global(.word) { --cover: 85%; mask: none; }
     .waterline > h1 { text-align: left; left: calc(var(--edge) - .04em); line-height: .86; bottom: -.068em; }
-    .intro { top: 100px; right: var(--edge); }
+    .intro { top: calc(100px - 10px * var(--low)); right: var(--edge); }
   }
   @media (max-width: 380px) {
     .hero { font-size: 14px; }
-  }
-  @media (max-aspect-ratio: 4/5) and (max-height: 800px) {
-    .intro { top: 90px; }
-    .intro > :global(.lead) { font-size: 20px; }
-    .intro > :global(.status) { margin-top: 10px; }
-  }
-  @media (max-aspect-ratio: 4/5) and (max-height: 700px) {
-    :global(:root) { --horizon: 62; }
-    :global(.story) { --title: min(25vw, 12svh); }
   }
 </style>

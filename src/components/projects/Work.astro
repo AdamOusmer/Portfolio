@@ -38,7 +38,7 @@ const lookAt = { en: (name: string) => `Look at ${name}`, fr: (name: string) => 
 </article>
 
 <style>
-  article { display: grid; gap: 28px; width: var(--column); margin: 0 auto clamp(72px, 12svh, 140px); }
+  article { display: grid; gap: 28px; width: var(--column); margin: 0 auto clamp(72px, 12 * var(--svh), 140px); }
   .picture { position: relative; aspect-ratio: 1.6; overflow: hidden; border-radius: var(--corner-l); }
   .picture > :global(img) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
   .picture > :global(img + img) { display: none; }

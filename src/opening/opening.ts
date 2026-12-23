@@ -17,6 +17,15 @@ export interface View {
 }
 export type Box = [x: number, y: number, width: number, height: number];
 
+/** The same scene measured from `top`, a height in the window, instead of from the top of the window. */
+export function measuredFrom(top: number, view: View): View {
+  if (!top) return view;
+  const { box, sun, clouds } = view;
+  const horizon = view.horizon - top;
+  const share = view.horizon / horizon;
+  return { ...view, horizon, box: new DOMRect(box.left, box.top - top, box.width, box.height), sun: [sun[0] * share, sun[1] * share], clouds: clouds.map(value => value * share) as Box };
+}
+
 interface Audience {
   see(view: View): void;
   /** Takes the map of the clouds, stored bottom row first. */

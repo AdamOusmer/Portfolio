@@ -41,9 +41,9 @@ const words = {
 </Layout>
 
 <style>
-  :global(:root) { --shore: 80svh; }
-  .still { position: absolute; inset: 0 0 auto; width: 100%; height: 100svh; object-fit: cover; }
-  h1 { position: relative; box-sizing: border-box; width: var(--column); min-height: 100svh; margin: 0 auto; padding-block: clamp(88px, 13svh, 160px) clamp(32px, 6svh, 72px); color: var(--sky-ink); font: 400 clamp(56px, 7vw, 112px)/1 var(--display); letter-spacing: -.02em; }
+  :global(:root) { --shore: calc(80 * var(--svh)); }
+  .still { position: absolute; inset: 0 0 auto; width: 100%; height: calc(100 * var(--svh)); object-fit: cover; }
+  h1 { position: relative; box-sizing: border-box; width: var(--column); min-height: calc(100 * var(--svh)); margin: 0 auto; padding-block: clamp(88px, 13 * var(--svh), 160px) clamp(32px, 6 * var(--svh), 72px); color: var(--sky-ink); font: 400 clamp(56px, 7vw, 112px)/1 var(--display); letter-spacing: -.02em; }
   :global(.opening) h1 { opacity: 0; }
   :global(.live) h1 { min-height: 0; z-index: 1; }
 </style>

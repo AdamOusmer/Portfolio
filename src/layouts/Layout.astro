@@ -14,6 +14,7 @@ import { addr, canon, other, type Lang } from '../i18n';
 import { css, palette } from '../palettes';
 import '../ui/styles/tokens.css';
 import '../ui/styles/base.css';
+import '../ui/styles/edges.css';
 import '../styles/passage.css';
 import '../styles/morning.css';
 
@@ -40,9 +41,11 @@ const locale = { en: 'en_US', fr: 'fr_CA' } as const;
       import { setupBuild } from '../crossing/build';
       import { setupEdge } from '../crossing/edge';
       import { setupPlaces } from '../crossing/places';
+      import { setupSteady } from './steady';
       setupBuild();
       setupEdge();
       setupPlaces();
+      setupSteady();
     </script>
     <ClientRouter fallback="swap" />
     <meta name="theme-color" content={palette.sky.high} />
@@ -136,7 +139,7 @@ const locale = { en: 'en_US', fr: 'fr_CA' } as const;
   :root {
     color: var(--ink);
   }
-  :root:not(.morning) { background: var(--paper); }
+  :root:not(.morning) { background: linear-gradient(var(--paper) 0 0) var(--strip, var(--paper)); }
   body { position: relative; margin: 0; }
   @media (prefers-reduced-motion: no-preference) {
     ::view-transition-group(*) { animation-duration: var(--calm); animation-timing-function: var(--ease-glide); }

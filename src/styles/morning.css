@@ -3,8 +3,8 @@ html:root.morning {
   --morning: color-mix(in srgb, var(--sky-high) 88%, var(--sheet-paper));
   --blush: color-mix(in srgb, var(--sky-near) 42%, var(--sheet-paper));
   --strokes: url('../assets/strokes.webp');
-  background: var(--strokes) 0 0 / 1300px, linear-gradient(var(--morning) 28%, var(--blush) 56%, var(--morning) 76%) var(--morning);
-  background-blend-mode: soft-light;
+  background: var(--strokes) 0 0 / 1300px, linear-gradient(var(--morning) 28%, var(--blush) 56%, var(--morning) 76%), linear-gradient(var(--morning) 0 0) var(--strip, var(--morning));
+  background-blend-mode: soft-light, soft-light, normal;
 }
 
 html:root.fresh { --strokes: none; }
@@ -12,5 +12,5 @@ html:root.fresh { --strokes: none; }
 /* Behind an article the sky is one flat, lighter colour. The strokes stay by the wave at the top. */
 html:root.morning:has(.prose) {
   --morning: color-mix(in srgb, var(--sky-high) 32%, var(--sheet-paper));
-  background: var(--morning);
+  background: linear-gradient(var(--morning) 0 0) var(--strip, var(--morning));
 }
