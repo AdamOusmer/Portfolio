@@ -1,0 +1,177 @@
+---
+import type { Lang } from '../../i18n';
+import Button from '../../ui/Button.astro';
+import Clouds from '../../ui/Clouds.astro';
+import Boat from '../../ui/drawings/Boat.astro';
+import CopyAddress from '../../ui/CopyAddress.astro';
+import LakePreload from '../../ui/LakePreload.astro';
+import Preload from '../../ui/Preload.astro';
+import Layout from '../../layouts/Layout.astro';
+import { shapes } from '../../clouds';
+import { email } from '../../links';
+
+export function getStaticPaths() {
+  return [{ params: { lang: undefined } }, { params: { lang: 'fr' } }];
+}
+
+const lang: Lang = Astro.params.lang === 'fr' ? 'fr' : 'en';
+const words = {
+  en: {
+    title: 'Contact, Adam Ousmer',
+    description: 'Write to Adam Ousmer about a summer 2027 software engineering internship or a project.',
+    lead: 'I’m looking for a summer 2027 internship, and I’m open to working on projects together.',
+    h1: 'Write to me at',
+    button: 'Write an email',
+  },
+  fr: {
+    title: 'Contact, Adam Ousmer',
+    description: 'Écrivez à Adam Ousmer à propos d’un stage en génie logiciel pour l’été 2027, ou d’un projet.',
+    lead: 'Je cherche un stage pour l’été 2027, et je suis aussi partant pour collaborer sur des projets.',
+    h1: 'Écrivez-moi à',
+    button: 'Écrire un courriel',
+  },
+}[lang];
+
+const at = email.indexOf('@');
+const letters = [...email].map((letter, order) => ({ letter, order }));
+const lines = [letters.slice(0, at), letters.slice(at)];
+---
+
+<Layout
+  overScene
+  lang={lang}
+  bilingual
+  title={words.title}
+  description={words.description}
+>
+  <LakePreload slot="head" sizes="max(100vw, 142svh)" />
+  <Preload slot="head" files={[shapes.lake.flow.src, shapes.lake.light.src]} />
+  <main>
+    <Clouds shape="lake" water="harbor" class="art harbor" sizes="max(100vw, 142svh)" first main>
+      <Boat class="boat" afloat />
+      <Boat class="boat mirrored" afloat />
+    </Clouds>
+    <p class="lead">{words.lead}</p>
+    <div class="reach">
+      <h1>{words.h1}</h1>
+      <a class="address" href={`mailto:${email}`}>
+        <span class="spoken">{email}</span>
+        {lines.map((line, row) => <span class="line" aria-hidden="true">{row > 0 && <span hidden>|</span>}{line.map(({ letter, order }) => <span class="letter" style={`--order: ${order}`}>{letter}</span>)}</span>)}
+      </a>
+      <div class="actions">
+        <Button href={`mailto:${email}`}>{words.button}</Button>
+        <CopyAddress lang={lang} />
+      </div>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  :global(:root) {
+    --view: max(100svh, 560px);
+    --tall: max(56.25vw, var(--view) * .8);
+    --high: min(0px, var(--view) * .57 - var(--tall) * .689);
+    --shore: calc(var(--high) + var(--tall) * .689);
+  }
+  main {
+    --deep: var(--paper);
+    --wide: calc(var(--tall) * 16 / 9);
+    position: relative;
+    height: var(--view);
+    overflow: hidden;
+    color: var(--ink);
+    background: var(--deep);
+    view-transition-name: sky;
+  }
+  .art {
+    position: absolute;
+    top: var(--high);
+    left: 50%;
+    height: var(--tall);
+    aspect-ratio: 16 / 9;
+    translate: -50%;
+  }
+  .art > :global(:is(img:first-child, canvas)) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  .art > :global(canvas[hidden]) { display: none; }
+  .art::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(transparent 74%, var(--deep) 99.5%);
+  }
+  .boat { position: absolute; left: 48.06%; bottom: 17.6%; z-index: 1; width: 16.88%; }
+  .mirrored { bottom: 9.6%; scale: 1 -1; opacity: .3; --tip: -1; }
+  .moored:has(> :global(canvas:not([hidden]))) .boat { opacity: 0; transition: opacity .35s; }
+
+  .line { display: inline-block; }
+  .letter { display: inline-block; transition: translate var(--calm) calc(var(--order) * 16ms) var(--ease-surface); }
+  .address:hover .letter { translate: 0 -.05em; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .art > :global(canvas) { animation: appear 1s both; }
+    .boat { animation: sail 3s cubic-bezier(.3, .45, .4, 1) both, rock 3s ease-in-out both; }
+    .letter { animation: surface 1.3s calc(.4s + var(--order) * 60ms) var(--ease-surface) both; --lift: .5em; }
+    h1, .lead, .actions { animation: surface var(--slow) .15s var(--ease-surface) both; }
+    h1 { animation-delay: .3s; }
+    .actions { animation-delay: 1.2s; }
+  }
+  @keyframes appear { from { opacity: 0; } }
+  @keyframes sail { from { translate: calc(-50vw - var(--wide) * .15); } }
+  @keyframes rock {
+    30% { rotate: calc(var(--tip, 1) * -2.5deg); }
+    65% { rotate: calc(var(--tip, 1) * 1.5deg); }
+  }
+
+  .lead {
+    color: var(--sky-ink);
+    position: absolute;
+    left: var(--edge);
+    right: var(--edge);
+    top: clamp(96px, 15svh, 180px);
+    max-width: 17.5em;
+    margin: 0;
+    font-size: clamp(22px, 2.1vw, 34px);
+    line-height: 1.25;
+    letter-spacing: -.015em;
+    text-wrap: balance;
+  }
+  h1 { margin: 0 0 .3em; font-size: clamp(20px, 1.8vw, 28px); font-weight: 500; line-height: 1.2; letter-spacing: -.015em; }
+
+  .reach {
+    position: absolute;
+    inset: auto var(--edge) calc(max(18px, env(safe-area-inset-bottom)) + 72px);
+    display: grid;
+    justify-items: start;
+  }
+  .address {
+    width: fit-content;
+    margin-left: -.03em;
+    font-family: var(--display);
+    font-size: min(7.3vw, 14.5svh);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -.025em;
+    text-shadow: var(--shine);
+    white-space: nowrap;
+    color: inherit;
+    text-decoration: none;
+  }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: clamp(14px, 2.4svh, 24px); }
+  .address { border-radius: var(--corner-m); }
+  .spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (max-aspect-ratio: 4/5) {
+    .address { font-size: min(9.8vw, 9svh); line-height: 1.04; }
+    .line { display: block; width: fit-content; }
+  }
+</style>
+
+<script>
+  import { onPage } from '../../crossing/page';
+
+  onPage('.harbor', harbor => {
+    harbor.closest('main')!.addEventListener('click', ({ target }) => {
+      if ((target as Element).closest('a[href^="mailto:"]')) harbor.dispatchEvent(new Event('send'));
+    });
+  });
+</script>

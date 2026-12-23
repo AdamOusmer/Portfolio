@@ -1,0 +1,15 @@
+---
+import painting from '../../assets/contact/boat.webp';
+import Drawing, { type Placement } from './Drawing.astro';
+
+type Props = Placement;
+---
+
+<Drawing painting={painting} draft="var(--boat-draft)" rock={.05} {...Astro.props} />
+
+<style is:global>
+  :root {
+    --boat-tall: .6667;
+    --boat-draft: .3;
+  }
+</style>

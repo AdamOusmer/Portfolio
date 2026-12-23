@@ -1,0 +1,40 @@
+---
+import Boat from '../ui/drawings/Boat.astro';
+
+interface Props { loading?: 'eager' | 'lazy' }
+const { loading } = Astro.props;
+---
+
+<div class="shade"></div>
+<div class="air"><Boat class="hull" width={156} loading={loading} /></div>
+
+<style>
+  .air {
+    position: absolute;
+    top: calc(1px - var(--length));
+    left: calc(var(--length) * -.75);
+    width: calc(var(--length) * 1.5);
+    height: var(--length);
+    overflow: hidden;
+  }
+  .hull {
+    position: absolute;
+    bottom: calc(var(--length) * var(--boat-tall) * var(--boat-draft) * -1);
+    left: calc(var(--length) * .25);
+    width: var(--length);
+    height: auto;
+    transform-origin: 50% calc(100% * (1 - var(--boat-draft)));
+    will-change: transform;
+    filter: drop-shadow(0 .5px 1.5px #0b163385);
+  }
+  .shade {
+    position: absolute;
+    top: -6px;
+    left: calc(var(--length) * -.46);
+    width: calc(var(--length) * .92);
+    height: 14px;
+    background: radial-gradient(closest-side, #0b1633b8, #0b163370 45%, #0b163300);
+    transition: transform var(--calm) var(--ease-surface);
+  }
+  :global(.aboard) > .shade { transform: scale(.74, .56); }
+</style>

@@ -1,0 +1,17 @@
+.sinking .waterline { overflow: hidden; }
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and (animation-range: entry) {
+    .surfacing { view-timeline: --surfacing; clip-path: inset(-.2em -1em -.24em); }
+    .surfacing:focus-within { clip-path: none; }
+    .surfacing > * {
+      display: block;
+      animation-name: surfacing;
+      animation-timing-function: cubic-bezier(.3, .5, .4, 1);
+      animation-fill-mode: both;
+      animation-timeline: --surfacing;
+      animation-range: cover 0% entry calc(100% + 90px);
+    }
+  }
+}
+@keyframes surfacing { from { transform: translateY(1.3em); } }

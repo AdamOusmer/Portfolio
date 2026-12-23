@@ -1,0 +1,8 @@
+---
+import painting from '../../assets/drawings/mountain.webp';
+import Drawing, { type Placement } from './Drawing.astro';
+
+type Props = Placement;
+---
+
+<Drawing painting={painting} {...Astro.props} />

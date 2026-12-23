@@ -1,0 +1,8 @@
+---
+import painting from '../../assets/drawings/quill.webp';
+import Drawing, { type Placement } from './Drawing.astro';
+
+type Props = Placement;
+---
+
+<Drawing painting={painting} {...Astro.props} />

@@ -1,0 +1,74 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import PaintedLight from './PaintedLight.astro';
+
+type Props = HTMLAttributes<'a'> & HTMLAttributes<'button'>;
+const { class: name, href, type = 'button', ...rest } = Astro.props;
+const Tag = href ? 'a' : 'button';
+---
+
+<Tag class:list={['painted-button', name]} {...(href ? { href } : { type })} {...rest}>
+  <PaintedLight />
+  <span class="words"><slot /></span>
+</Tag>
+
+<style>
+  .painted-button {
+    --height: 52px;
+    --round: var(--corner-pill);
+    --power: 0;
+    --x: 0;
+    --y: 0;
+    --span: 160px;
+    --reach: 0;
+    --rise: 0;
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    height: var(--height);
+    padding: 0 1.5em;
+    border: 0;
+    border-radius: var(--round);
+    corner-shape: round;
+    font: inherit;
+    white-space: nowrap;
+    text-decoration: none;
+    color: var(--button-ink);
+    background: none;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .painted-button:is(:focus-visible, :active, .lit) { --power: 1; --reach: var(--x); --rise: var(--y); }
+  @media (hover: hover) { .painted-button:hover { --power: 1; --reach: var(--x); --rise: var(--y); } }
+  .painted-button:focus-visible { outline: 2px solid white; outline-offset: 3px; box-shadow: 0 0 0 6px #0b1633; }
+  .words { pointer-events: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .words { transition: transform .32s var(--ease-surface); transform: translateY(calc(-1px * var(--power))); }
+    .painted-button:active .words { transform: translateY(1px); transition-duration: .1s; }
+  }
+</style>
+
+<script>
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let last: HTMLElement | null = null;
+
+  function rest() {
+    for (const name of ['--x', '--y']) last?.style.removeProperty(name);
+    last = null;
+  }
+  document.addEventListener('pointermove', ({ target, clientX, clientY }) => {
+    const button = (target as Element).closest<HTMLElement>('.painted-button');
+    if (button !== last) rest();
+    if (!button || reduced.matches) return;
+    last = button;
+    const { left, top, width, height } = button.getBoundingClientRect();
+    button.style.setProperty('--span', `${width}px`);
+    button.style.setProperty('--x', ((clientX - left) / width - .5).toFixed(3));
+    button.style.setProperty('--y', ((clientY - top) / height - .5).toFixed(3));
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', rest);
+</script>

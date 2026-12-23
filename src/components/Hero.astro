@@ -1,0 +1,154 @@
+---
+import Clouds from '../ui/Clouds.astro';
+import Link from '../ui/Link.astro';
+
+interface Props {
+  title: string[];
+  onward: { label: string; href: string };
+}
+const { title, onward } = Astro.props;
+---
+
+<div class="hero">
+  <Clouds shape="owl" water="none" class="painted" />
+  <canvas aria-hidden="true"></canvas>
+
+  <div class="world">
+    <div class="waterline">
+      <h1 class="word up" aria-label={title.join(' ')}>{title.map((word, index) => <>{index > 0 && ' '}<span>{word}</span></>)}</h1>
+      <slot name="words" />
+    </div>
+    <div class="intro chapter current">
+      <slot name="intro" />
+    </div>
+  </div>
+  <slot />
+  <Link class="onward" href={onward.href}>{onward.label}</Link>
+</div>
+
+<style>
+  :global(:root:has(.hero)) { background: var(--paper); }
+  :global(:root) { --horizon: 66; --shore: max(1svh * var(--horizon), 5.6px * var(--horizon)); }
+  :global(.story) {
+    --title: min(13.84vw, 38svh);
+  }
+  .hero, :global(.late) { --waterline: calc(var(--horizon) * 1%); }
+  .hero {
+    position: relative;
+    height: 100svh;
+    min-height: 560px;
+    overflow: hidden;
+    color: var(--ink);
+    font-size: 16px;
+    background: var(--paper);
+    view-transition-name: sky;
+  }
+  .painted { display: none; position: absolute; inset: 0 0 auto; height: var(--waterline); overflow: hidden; }
+  .painted :global(img) { position: absolute; top: 0; right: 0; height: 100%; min-width: 100%; object-fit: cover; object-position: right; }
+  :global(:root:not(.opening, .scene-live)) .hero { background: var(--still); }
+  :global(:root:not(.opening, .scene-live)) .painted { display: block; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  canvas[hidden] { display: none; }
+  :global(:root:not(.scene-live)) canvas { visibility: hidden; }
+
+  .world { position: absolute; inset: 0; pointer-events: none; will-change: transform; }
+  .intro { pointer-events: auto; color: var(--sky-ink); }
+
+  .waterline {
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--waterline);
+    translate: 0 var(--tilt, 0px);
+    pointer-events: none;
+  }
+  :global(.opening) .waterline { overflow: hidden; }
+  h1 { left: 0; right: 0; text-align: center; }
+  .waterline > :global(.word) {
+    position: absolute;
+    bottom: -.138em;
+    margin: 0;
+    font-family: var(--display);
+    font-size: var(--title);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -.03em;
+    white-space: nowrap;
+    --name-paint: url('../assets/name.webp');
+    color: transparent;
+    background:
+      radial-gradient(1.5em 1.1em at var(--lamp, 50%) 45%, rgb(from var(--name-lamp) r g b / var(--lamp-power, 0)), transparent) text,
+      radial-gradient(1.5em .8em at var(--sun, 50%) 85%, color-mix(in srgb, var(--name-sunny) 65%, transparent), color-mix(in srgb, var(--name-sunny) 28%, transparent) 50%, transparent) text,
+      linear-gradient(color-mix(in srgb, var(--name-film) 80%, transparent) 30%, color-mix(in srgb, var(--name-film) var(--cover, 50%), transparent) 86%) text,
+      var(--name-paint) center / cover text,
+      linear-gradient(var(--name-film) 0 0) text;
+    mask: linear-gradient(#000 calc(100% - .383em), #000000e0 calc(100% - .138em));
+  }
+  :global(.fresh) .waterline > :global(.word) { --name-paint: none; }
+  .waterline > :global(.word:not(.up)) { visibility: hidden; }
+  :global(.opening) h1 { transform: translateY(150%); }
+  :global(:is(.opening h1, .sinking h1)) { will-change: transform; }
+
+  .intro {
+    position: absolute;
+    left: var(--edge);
+    top: clamp(96px, 15svh, 180px);
+    transition: opacity 1.4s cubic-bezier(.4, 0, .2, 1);
+    will-change: opacity;
+  }
+  .intro > :global(p) { margin: 0; }
+  .intro > :global(.lead) {
+    max-width: 14em;
+    font-size: clamp(22px, 2.1vw, 34px);
+    line-height: 1.25;
+    letter-spacing: -.015em;
+    text-wrap: balance;
+  }
+  .intro > :global(.status) { margin-top: 20px; max-width: 25em; font-size: clamp(17px, 1.35vw, 22px); line-height: 1.5; text-wrap: balance; }
+
+  :global(.opening) .intro { opacity: .002; }
+  :global(.opening) .hero::after { opacity: 0; }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 20%;
+    background: linear-gradient(transparent, var(--paper) 97%);
+    pointer-events: none;
+    transition: opacity 1.2s;
+  }
+  .onward {
+    position: absolute;
+    left: var(--edge);
+    bottom: max(18px, env(safe-area-inset-bottom));
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    transition: opacity 1.4s .25s cubic-bezier(.4, 0, .2, 1);
+  }
+  :global(.opening) .onward { opacity: .002; }
+
+  @media (max-aspect-ratio: 4/5) {
+    :global(:root) { --horizon: 68; }
+    :global(.story) {
+      --title: min(25vw, 19svh);
+    }
+    h1 span { display: block; }
+    .waterline > :global(.word) { --cover: 85%; mask: none; }
+    .waterline > h1 { text-align: left; left: calc(var(--edge) - .04em); line-height: .86; bottom: -.068em; }
+    .intro { top: 100px; right: var(--edge); }
+  }
+  @media (max-width: 380px) {
+    .hero { font-size: 14px; }
+  }
+  @media (max-aspect-ratio: 4/5) and (max-height: 800px) {
+    .intro { top: 90px; }
+    .intro > :global(.lead) { font-size: 20px; }
+    .intro > :global(.status) { margin-top: 10px; }
+  }
+  @media (max-aspect-ratio: 4/5) and (max-height: 700px) {
+    :global(:root) { --horizon: 62; }
+    :global(.story) { --title: min(25vw, 12svh); }
+  }
+</style>

@@ -1,0 +1,53 @@
+---
+import lit from '../assets/button/lit.webp';
+import paint from '../assets/button/paint.webp';
+---
+
+<span class="painted" aria-hidden="true" style={`--paint: url(${paint.src}); --lit: url(${lit.src})`}>
+  <span class="paint"></span>
+  <span class="paint lit"></span>
+  <span class="light"></span>
+</span>
+
+<style>
+  .painted {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    border-radius: inherit;
+    corner-shape: inherit;
+    background: white;
+    box-shadow: 0 1px 2px #050a1833, 0 6px 12px -6px #050a1855;
+    pointer-events: none;
+  }
+  .painted::before, .painted::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: inherit; corner-shape: inherit; }
+  .painted::before { box-shadow: inset 0 0 0 1px #fffffff2, inset 0 0 7px 1px #ffffffb3; opacity: var(--power); }
+  .painted::after { box-shadow: inset 0 1px 1px #fffe, inset 0 -1px 1px #34468b30; }
+  .paint, .light { position: absolute; }
+  .paint {
+    inset: -14% -22%;
+    background: var(--paint) center / cover;
+    transform: translate(calc(-13% * var(--reach)), calc(-6% * var(--rise))) scale(calc(1 + .06 * var(--power)));
+  }
+  :global(.fresh) .paint { background-image: none; }
+  .lit { background-image: var(--lit); opacity: calc(.9 * var(--power)); }
+  .light {
+    left: 50%;
+    top: 50%;
+    width: calc(var(--height) * 3.4);
+    height: calc(var(--height) * 2.5);
+    margin: calc(var(--height) * -1.25) calc(var(--height) * -1.7);
+    background: radial-gradient(closest-side, white 34%, #fffffff0 46%, #f4f7ffb0 64%, #e6eeff4d 82%, transparent);
+    opacity: var(--power);
+    translate: calc(var(--span) * (var(--reach) - .62 * (1 - var(--power)))) calc(var(--height) * .5 * var(--rise));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .painted { transition: transform .32s var(--ease-surface); }
+    .painted::before { transition: opacity .45s; }
+    .paint { transition: transform 1.4s var(--ease-surface), opacity .6s; }
+    .light { transition: opacity .45s, translate .75s var(--ease-surface); }
+    :global(:active) > .painted { transform: scale(.96); transition-duration: .1s; }
+  }
+  :global(:active) > .painted::after { box-shadow: inset 0 2px 4px #1921594a, inset 0 -1px #fff9; }
+</style>

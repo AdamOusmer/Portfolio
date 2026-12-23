@@ -1,0 +1,146 @@
+---
+import 'lenis/dist/lenis.css';
+import text from '../assets/fonts/LuzirStudio-core.woff2?url';
+import textLicense from '../assets/fonts/LuzirStudio-OFL.txt?url';
+import display from '../assets/fonts/LuzirDisplay-core.woff2?url';
+import displayLicense from '../assets/fonts/LuzirDisplay-OFL.txt?url';
+import { ClientRouter } from 'astro:transitions';
+import Crossing from '../components/Crossing.astro';
+import Follower from '../components/Follower.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import Opening from '../components/Opening.astro';
+import { addr, canon, other, type Lang } from '../i18n';
+import { css, palette } from '../palettes';
+import '../ui/styles/tokens.css';
+import '../ui/styles/base.css';
+import '../styles/passage.css';
+import '../styles/morning.css';
+
+interface Props { title: string; description: string; image?: string; overScene?: boolean; follower?: boolean; /** Lays the page on the pale morning sky and ends it in the painted lake. */ shore?: boolean; /** `lake` opens the footer with the painted lake. */ footer?: boolean | 'lake'; opening?: boolean; lang?: Lang; /** This address also exists in the other language, at the same place past /fr. */ bilingual?: boolean }
+const { title, description, image = '/preview.jpg', overScene = false, follower = true, footer = true, shore = false, opening = true, lang = 'en', bilingual = false } = Astro.props;
+const locale = { en: 'en_US', fr: 'fr_CA' } as const;
+---
+
+<!doctype html>
+<html lang={lang} class:list={{ morning: shore }}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script is:inline>
+      if (document.readyState === 'loading' && document.visibilityState === 'visible' && PerformanceObserver.supportedEntryTypes?.includes('paint')) {
+        document.documentElement.classList.add('fresh');
+        new PerformanceObserver((_, watch) => {
+          document.documentElement.classList.remove('fresh');
+          watch.disconnect();
+        }).observe({ type: 'paint', buffered: true });
+      }
+    </script>
+    <script>
+      import { setupBuild } from '../crossing/build';
+      import { setupEdge } from '../crossing/edge';
+      import { setupPlaces } from '../crossing/places';
+      setupBuild();
+      setupEdge();
+      setupPlaces();
+    </script>
+    <ClientRouter fallback="swap" />
+    <meta name="theme-color" content={palette.sky.high} />
+    <style is:inline set:html={css} />
+    <slot name="head" />
+    {[display, text].map(font => <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />)}
+    {[displayLicense, textLicense].map(license => <link rel="license" href={license} />)}
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" type="image/png" href="/icon.png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    {bilingual && (
+      <>
+        <link rel="alternate" hreflang="en" href={new URL(addr('en', canon(Astro.url.pathname)), Astro.site)} />
+        <link rel="alternate" hreflang="fr" href={new URL(addr('fr', canon(Astro.url.pathname)), Astro.site)} />
+        <link rel="alternate" hreflang="x-default" href={new URL(addr('en', canon(Astro.url.pathname)), Astro.site)} />
+      </>
+    )}
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)} />
+    <meta property="og:image" content={new URL(image, Astro.site)} />
+    <meta property="og:locale" content={locale[lang]} />
+    {bilingual && <meta property="og:locale:alternate" content={locale[other(lang)]} />}
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    {opening && <Opening lang={lang} />}
+    {follower && <Follower />}
+    <Header lang={lang} />
+    <Crossing />
+    <slot />
+    {footer && <Footer lang={lang} overScene={overScene} shore={shore || footer === 'lake'} />}
+    <script>
+      import { setupAhead } from './ahead';
+      import { setupMenu } from './menu';
+      import { setupScrolling } from './scroll';
+      setupScrolling();
+      setupMenu(document.querySelector('.menu')!);
+      setupAhead();
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  @font-face {
+    font-family: 'Luzir Display';
+    src: url('../assets/fonts/LuzirDisplay-core.woff2') format('woff2');
+    font-weight: 400;
+    font-display: swap;
+    unicode-range: U+20-7E, U+A0-FF, U+2013-2014, U+2018-201D, U+2022, U+2026, U+2190-2193, U+2212;
+  }
+  @font-face {
+    font-family: 'Luzir Display';
+    src: url('../assets/fonts/LuzirDisplay.woff2') format('woff2');
+    font-weight: 400;
+    font-display: swap;
+    unicode-range: U+100-2012, U+2015-2017, U+201E-2021, U+2023-2025, U+2027-218F, U+2194-2211, U+2213-FFFF;
+  }
+  @font-face {
+    font-family: 'Luzir Studio';
+    src: url('../assets/fonts/LuzirStudio-core.woff2') format('woff2');
+    font-weight: 400;
+    font-display: swap;
+    unicode-range: U+20-7E, U+A0-FF, U+2013-2014, U+2018-201D, U+2022, U+2026, U+2190-2193, U+2212;
+  }
+  @font-face {
+    font-family: 'Luzir Studio';
+    src: url('../assets/fonts/LuzirStudio.woff2') format('woff2');
+    font-weight: 400;
+    font-display: swap;
+    unicode-range: U+100-2012, U+2015-2017, U+201E-2021, U+2023-2025, U+2027-218F, U+2194-2211, U+2213-FFFF;
+  }
+  @font-face {
+    font-family: 'Luzir Studio';
+    src: url('../assets/fonts/LuzirStudio-Bold-core.woff2') format('woff2');
+    font-weight: 500 700;
+    font-display: swap;
+    unicode-range: U+20-7E, U+A0-FF, U+2013-2014, U+2018-201D, U+2022, U+2026, U+2190-2193, U+2212;
+  }
+  @font-face {
+    font-family: 'Luzir Studio';
+    src: url('../assets/fonts/LuzirStudio-Bold.woff2') format('woff2');
+    font-weight: 500 700;
+    font-display: swap;
+    unicode-range: U+100-2012, U+2015-2017, U+201E-2021, U+2023-2025, U+2027-218F, U+2194-2211, U+2213-FFFF;
+  }
+  :root {
+    color: var(--ink);
+  }
+  :root:not(.morning) { background: var(--paper); }
+  body { position: relative; margin: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    ::view-transition-group(*) { animation-duration: var(--calm); animation-timing-function: var(--ease-glide); }
+    ::view-transition-group(sky), ::view-transition-group(.cover) { overflow: clip; }
+    ::view-transition-old(.cover), ::view-transition-new(.cover) { height: 100%; object-fit: cover; }
+  }
+</style>

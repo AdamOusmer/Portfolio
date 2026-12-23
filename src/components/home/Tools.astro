@@ -1,0 +1,35 @@
+---
+import type { Lang } from '../../i18n';
+import { frameworks, infrastructure, languages } from '../../stack';
+
+const { lang } = Astro.props as { lang: Lang };
+const groups = [
+  { name: { en: 'Languages', fr: 'Langages' }, tools: languages },
+  { name: { en: 'Frameworks', fr: 'Cadriciels' }, tools: frameworks },
+  { name: { en: 'Infrastructure', fr: 'Infrastructure' }, tools: infrastructure },
+];
+---
+
+<div class="tools">
+  {groups.map(({ name, tools }) => (
+    <div class="group">
+      <h4>{name[lang]}</h4>
+      <ul role="list">{tools.map(tool => <li>{tool}</li>)}</ul>
+    </div>
+  ))}
+</div>
+
+<style>
+  .tools {
+    --between: 20px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 32px var(--between);
+    padding-block: 15px;
+  }
+  .group:first-child { grid-column: span 2; }
+  .group:first-child ul { columns: 2; column-gap: var(--between); }
+  h4 { margin: 0 0 8px; font-size: inherit; font-weight: 500; line-height: 1.45; }
+  li { color: var(--sheet-quiet); line-height: 1.75; break-inside: avoid; }
+  @media (max-width: 560px) { .tools { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

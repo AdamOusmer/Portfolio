@@ -1,0 +1,32 @@
+---
+import type { Lang } from '../../i18n';
+
+interface Props { lang?: Lang }
+const { lang = 'en' } = Astro.props;
+const label = { en: 'Type something to change the big one', fr: 'Écrivez quelque chose pour changer le grand' };
+const placeholder = { en: 'Your name', fr: 'Votre nom' };
+---
+
+<label>{label[lang]}<input type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder={placeholder[lang]} class="face-text" /></label>
+
+<style>
+  label { display: block; margin-top: clamp(16px, 2vw, 32px); font-size: 18px; }
+  input {
+    display: block;
+    box-sizing: border-box;
+    width: min(100%, 20em);
+    height: 48px;
+    margin-top: 4px;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid var(--quiet);
+    border-radius: 0;
+    font: inherit;
+    color: var(--ink);
+    background: none;
+    transition: border-color var(--quick);
+  }
+  input::placeholder { color: var(--quiet); opacity: 1; }
+  input:focus { outline: none; border-color: var(--ink); box-shadow: 0 1px var(--ink); }
+  @media (scripting: none) { label { display: none; } }
+</style>

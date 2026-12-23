@@ -1,0 +1,26 @@
+---
+import Walk from '../../components/path/Walk.astro';
+import type { Lang } from '../../i18n';
+import Layout from '../../layouts/Layout.astro';
+
+export function getStaticPaths() {
+  return [{ params: { lang: undefined } }, { params: { lang: 'fr' } }];
+}
+
+const lang: Lang = Astro.params.lang === 'fr' ? 'fr' : 'en';
+const words = {
+  en: { title: 'My journey, Adam Ousmer', description: 'How Adam Ousmer went from a first neural network in 2022 to cloud security at Genetec, one step at a time.' },
+  fr: { title: 'Mon parcours, Adam Ousmer', description: 'Comment Adam Ousmer est passé d’un premier réseau de neurones en 2022 à la sécurité infonuagique chez Genetec, une étape à la fois.' },
+}[lang];
+---
+
+<Layout lang={lang} bilingual title={words.title} description={words.description} footer={false}>
+  <main>
+    <Walk lang={lang} />
+  </main>
+</Layout>
+
+<style is:global>
+  :root { --shore: 80svh; }
+  @media (max-aspect-ratio: 19/20) { :root { --shore: 76svh; } }
+</style>

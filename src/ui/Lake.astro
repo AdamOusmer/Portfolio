@@ -1,0 +1,33 @@
+---
+import Clouds from './Clouds.astro';
+---
+
+<div class="lake">
+  <Clouds shape="lake" twirl={false} class="art" sizes="max(125vw, 125svh)" first main />
+</div>
+
+<style>
+  :global(:root) { --shore: 42svh; --lake-tall: max(56.25vw, 70svh); --lake-end: calc(42svh + var(--lake-tall) * .311); }
+  .lake {
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--lake-end);
+    overflow: hidden;
+    view-transition-name: sky;
+  }
+  .art {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    height: var(--lake-tall);
+    aspect-ratio: 16 / 9;
+    translate: -50%;
+  }
+  @media (min-aspect-ratio: 4/5) {
+    :global(:root) { --lake-tall: max(70vw, 70svh); }
+    .art { left: auto; right: 0; translate: none; }
+  }
+  .art :global(:is(img, canvas)) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  .art :global(canvas[hidden]) { display: none; }
+  .art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 72%, var(--paper) 99.5%); }
+</style>

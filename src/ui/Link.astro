@@ -1,0 +1,28 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'a'> {
+  href: string;
+  /** Leads on to another page, or back to the one above. Without it the words are underlined. */
+  arrow?: 'on' | 'back';
+}
+const { arrow, class: name, ...rest } = Astro.props;
+---
+
+{arrow
+  ? <a class:list={['arrow', arrow, name]} {...rest}><svg viewBox="0 0 8 12" width="8" height="12" aria-hidden="true"><path d="M1.5 1.5 6 6 1.5 10.5" /></svg><span><slot /></span></a>
+  : <a class:list={['link', name]} {...rest}><span class="label"><slot /></span></a>}
+
+<style>
+  .arrow { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 500; }
+  .on { flex-direction: row-reverse; }
+  svg { flex: none; overflow: visible; transition: translate var(--calm) var(--ease-surface); }
+  .back svg { rotate: 180deg; }
+  path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .on:focus-visible svg { translate: 4px; }
+  .back:focus-visible svg { translate: -4px; }
+  @media (hover: hover) {
+    .on:hover svg { translate: 4px; }
+    .back:hover svg { translate: -4px; }
+  }
+</style>

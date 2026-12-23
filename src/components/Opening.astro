@@ -1,0 +1,101 @@
+---
+import type { Lang } from '../i18n';
+import Boat from '../ui/drawings/Boat.astro';
+
+/** The loading page. It lies over any page on a first visit and paints the scene behind it, whichever that is. */
+interface Props { lang?: Lang }
+const { lang = 'en' } = Astro.props;
+const first = { en: 'Starting from a blank page.', fr: 'On part d’une page blanche.' };
+---
+
+<script is:inline>
+  {
+    const [visit] = performance.getEntriesByType('navigation');
+    const arrives = document.readyState === 'loading' && (visit?.type === 'reload' || visit?.type === 'navigate' && !document.referrer.startsWith(`${location.origin}/`));
+    if (arrives && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+      const root = document.documentElement;
+      root.classList.add('opening');
+      setTimeout(() => root.classList.remove('opening'), 14000);
+    }
+  }
+</script>
+
+<div class="loading" aria-hidden="true">
+  <canvas></canvas>
+  <div class="waterline"><p class="count">0%</p></div>
+  <div class="ferry"><Boat width={320} afloat /><Boat class="mirrored" width={320} afloat /></div>
+  <p class="aside">{first[lang]}</p>
+</div>
+
+<script>
+  import { onPage } from '../crossing/page';
+  import { startOpening } from '../opening/layer';
+  onPage('.loading', startOpening);
+</script>
+
+<style>
+  .loading {
+    --size: min(14.35vw, 38svh);
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: none;
+    overflow: hidden;
+    background: var(--sheet-paper);
+  }
+  .wet { background: none; }
+  :global(.opening) .loading { display: block; }
+  :global(.opening) { background: var(--sheet-paper); }
+  :global(.opening :is(main, header, footer) *) { animation-play-state: paused !important; }
+  :global(.opening .follower) { visibility: hidden; }
+
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .waterline { position: absolute; inset: 0 0 auto; height: var(--shore); overflow: hidden; }
+  .count {
+    position: absolute;
+    inset: auto 0 -.138em;
+    margin: 0;
+    text-align: center;
+    font-family: var(--display);
+    font-size: var(--size);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -.03em;
+    font-variant-numeric: lining-nums tabular-nums;
+    color: var(--sky-ink);
+    --haze: 0 0 .16em color-mix(in srgb, var(--sheet-paper) 62%, transparent);
+    text-shadow: var(--haze), var(--haze);
+    will-change: transform;
+  }
+  .ferry {
+    position: absolute;
+    left: 0;
+    top: calc(var(--shore) + 5svh);
+    --length: clamp(92px, 10vw, 160px);
+    --under: calc(var(--length) * var(--boat-tall) * var(--boat-draft) * -1);
+    width: var(--length);
+    visibility: hidden;
+    transform-origin: 50% 0;
+    will-change: transform;
+  }
+  .ferry :global(.drawing) { position: absolute; bottom: var(--under); width: 100%; aspect-ratio: 320 / 213; }
+  .ferry :global(.mirrored) { bottom: auto; top: var(--under); scale: 1 -1; opacity: .3; }
+  .aside {
+    position: absolute;
+    left: var(--edge);
+    top: clamp(96px, 15svh, 180px);
+    margin: 0;
+    font-size: clamp(22px, 2.1vw, 34px);
+    line-height: 1.25;
+    letter-spacing: -.015em;
+    color: var(--sky-ink);
+    transition: opacity .22s;
+  }
+  @media (max-aspect-ratio: 4/5) {
+    .loading { --size: min(25vw, 19svh); }
+    .aside { top: 66px; }
+  }
+  @media (max-aspect-ratio: 4/5) and (max-height: 700px) {
+    .loading { --size: min(25vw, 12svh); }
+  }
+</style>

@@ -1,0 +1,29 @@
+---
+import Landing from '../../components/home/Landing.astro';
+import SkyPreload from '../../components/SkyPreload.astro';
+import type { Lang } from '../../i18n';
+import Layout from '../../layouts/Layout.astro';
+
+export function getStaticPaths() {
+  return [{ params: { lang: undefined } }, { params: { lang: 'fr' } }];
+}
+
+const lang: Lang = Astro.params.lang === 'fr' ? 'fr' : 'en';
+const words = {
+  en: {
+    title: 'Adam Ousmer, software engineering student in Montréal',
+    description: 'Adam Ousmer studies software engineering at Concordia, joins Genetec’s cloud security team in January 2027, and is looking for a summer 2027 internship.',
+  },
+  fr: {
+    title: 'Adam Ousmer, étudiant en génie logiciel à Montréal',
+    description: 'Adam Ousmer étudie le génie logiciel à Concordia, se joint à l’équipe de sécurité infonuagique de Genetec en janvier 2027, et cherche un stage pour l’été 2027.',
+  },
+}[lang];
+---
+
+<Layout shore lang={lang} bilingual title={words.title} description={words.description}>
+  <SkyPreload slot="head" />
+  <main>
+    <Landing lang={lang} />
+  </main>
+</Layout>

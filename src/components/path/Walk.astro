@@ -1,0 +1,57 @@
+---
+import { render } from 'astro:content';
+import { addr, type Lang } from '../../i18n';
+import { dates, steps } from '../../path';
+import { frameworks, infrastructure, languages } from '../../stack';
+import Button from '../../ui/Button.astro';
+import Link from '../../ui/Link.astro';
+import Links from '../../ui/Links.astro';
+import '../../styles/walk.css';
+
+interface Props { lang?: Lang }
+const { lang = 'en' } = Astro.props;
+const chapters = await Promise.all(steps.map(async step => ({ ...step, ...await render(step) })));
+const words = {
+  en: { back: 'The whole journey', title: 'My journey', lead: 'From my first lines of code to today, and still climbing.', tools: 'What I work with', button: 'See what I built', steps: 'Steps' },
+  fr: { back: 'Tout le parcours', title: 'Mon parcours', lead: 'De mes premières lignes de code à aujourd’hui, et je grimpe encore.', tools: 'Ce que j’utilise', button: 'Voir ce que j’ai construit', steps: 'Étapes' },
+}[lang];
+---
+
+<section class="walk whole" aria-labelledby="journey">
+  <script is:inline>
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && matchMedia('(min-height: 480px)').matches && 'WebGL2RenderingContext' in window) document.currentScript.parentElement.classList.add('live');
+  </script>
+  <div class="frame">
+    <canvas aria-hidden="true"></canvas>
+    <Link class="back" href={addr(lang, '/journey/')} arrow="back">{words.back}</Link>
+    <div class="chapter hello">
+      <h1 id="journey">{words.title}</h1>
+      <p>{words.lead}</p>
+    </div>
+    <div class="marks">
+      {steps.map(({ id, data }, index) => (
+        <a href={`#${id}`} class:list={{ right: index % 2 }} style={`--order: ${index}`}><b>{lang === 'fr' ? data.nameFr : data.name}</b><span>{data.from.slice(0, 4)}</span></a>
+      ))}
+    </div>
+    {chapters.map(({ id, data, Content }) => (
+      <article id={id} class:list={['chapter', data.shape]}>
+        <p class="date">{dates(data, lang)}</p>
+        <h2>{lang === 'fr' ? data.titleFr : data.title}</h2>
+        {lang === 'fr' ? data.textFr.map(paragraph => <p>{paragraph}</p>) : <Content />}
+        {data.links.length > 0 && <p class="places">{data.links.map(({ label, labelFr, href }) => <Link href={href}>{lang === 'fr' ? labelFr : label}</Link>)}</p>}
+      </article>
+    ))}
+    <div id="tools" class="chapter tools">
+      <h2>{words.tools}</h2>
+      {[languages, frameworks, infrastructure].map(names => <p>{names.join(', ')}</p>)}
+      <Button href={addr(lang, '/projects/')}>{words.button}</Button>
+    </div>
+    <Links label={words.steps} links={steps.map(({ id, data }) => ({ name: lang === 'fr' ? data.nameFr : data.name, href: `#${id}` }))} />
+  </div>
+</section>
+
+<script>
+  import { onPage } from '../../crossing/page';
+  import { startWalk } from '../../scene/walk/walk';
+  onPage('main > .walk', startWalk);
+</script>

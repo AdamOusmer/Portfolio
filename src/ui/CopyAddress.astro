@@ -1,0 +1,60 @@
+---
+import type { Lang } from '../i18n';
+import Button from './Button.astro';
+
+interface Props { lang?: Lang }
+const { lang = 'en' } = Astro.props;
+const copy = { en: 'Copy address', fr: 'Copier l’adresse' };
+---
+
+<Button class="copy">
+  <span class="roll" aria-hidden="true"><span>{copy[lang]}</span><span class="result"></span></span>
+  <span class="spoken">{copy[lang]}</span>
+</Button>
+<span class="spoken" role="status"></span>
+
+<style>
+  .done .roll > span { transform: translateY(-100%); }
+  .spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (scripting: none) { .copy { display: none; } }
+</style>
+
+<script>
+  import { onPage } from '../crossing/page';
+
+  const shownFor = 2400;
+  const words = {
+    en: { copied: 'Copied', failed: 'Couldn’t copy' },
+    fr: { copied: 'Copié', failed: 'Échec de la copie' },
+  } as const;
+
+  onPage('.copy', button => {
+    const result = button.querySelector<HTMLElement>('.result')!;
+    const status = document.querySelector<HTMLElement>('.copy + [role="status"]')!;
+    const said = document.documentElement.lang === 'fr' ? words.fr : words.en;
+    let reset = 0;
+
+    function report(message: string) {
+      result.textContent = message;
+      status.textContent = message;
+      button.classList.add('done');
+      clearTimeout(reset);
+      reset = window.setTimeout(() => {
+        button.classList.remove('done');
+        status.textContent = '';
+      }, shownFor);
+    }
+
+    button.addEventListener('click', async () => {
+      try {
+        const link = document.querySelector<HTMLAnchorElement>('main a[href^="mailto:"]')!;
+        await navigator.clipboard.writeText(link.href.slice('mailto:'.length));
+      } catch {
+        report(said.failed);
+        return;
+      }
+      report(said.copied);
+      document.querySelector('.harbor')?.dispatchEvent(new Event('send'));
+    });
+  });
+</script>

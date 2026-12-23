@@ -1,0 +1,12 @@
+---
+import { getImage } from 'astro:assets';
+import { encoding, paintedWidths as widths, shapes } from '../clouds';
+
+/** Starts the lake's painting before anything else discovers it: it is the largest paint on every page that opens on it. */
+interface Props { sizes: string }
+const { sizes } = Astro.props;
+const candidates = await Promise.all(widths.map(width => getImage({ src: shapes.lake.painting, width, ...encoding })));
+const imagesrcset = candidates.map((image, i) => `${image.src} ${widths[i]}w`).join(', ');
+---
+
+<link rel="preload" as="image" imagesrcset={imagesrcset} imagesizes={sizes} fetchpriority="high" />

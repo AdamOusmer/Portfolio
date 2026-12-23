@@ -1,0 +1,32 @@
+---
+import type { Lang } from '../i18n';
+import Cover from './Cover.astro';
+import { address, minutes, published, readingLabel, type Post } from '../posts';
+
+interface Props { post: Post; surface?: boolean; lang?: Lang }
+const { post, surface = false, lang = 'en' } = Astro.props;
+const { title, description, summary, pubDate } = post.data;
+/** The posts themselves stay in English, even from the French hub. */
+const foreign = lang === 'fr' ? { lang: 'en' } : {};
+---
+
+<a href={address(post)}>
+  <Cover post={post} sizes="(min-width: 700px) 45vw, 100vw" />
+  <div class:list={{ surface }}>
+    <h2 class="title" {...foreign}><span class="label">{title}</span></h2>
+    <p {...foreign}>{summary ?? description}</p>
+    <p class="when"><time datetime={pubDate.toISOString()}>{published(post, lang)}</time>, {minutes(post)} {readingLabel(lang)}</p>
+  </div>
+</a>
+
+<style>
+  a { display: block; border-radius: var(--corner-l); }
+  a :global(.cover > *) { transition: scale var(--slow) var(--ease-surface); }
+  .title { margin: 18px 0 0; font-size: clamp(26px, 2.5vw, 36px); font-family: var(--display); font-weight: 400; line-height: 1.1; letter-spacing: -.02em; }
+  @media (hover: hover) {
+    a:hover :global(.cover > *) { scale: 1.04; }
+  }
+  p { margin: 8px 0 0; max-width: 32em; font-size: 18px; line-height: 1.45; }
+  .when { font-size: 17px; color: var(--quiet); }
+  a:focus-visible { outline-offset: 8px; }
+</style>

@@ -1,0 +1,33 @@
+---
+import '../styles/story.css';
+import Hero from './Hero.astro';
+
+interface Props {
+  label: string;
+  /** The words of the title that stands on the lake. */
+  title: string[];
+  onward: { label: string; href: string };
+  /** One name per chapter, for the row of markers. */
+  stops?: string[];
+  /** Chapters that begin a new time of day. */
+  turns?: number[];
+  count: number;
+}
+const { label, title, onward, stops = [], turns = [], count } = Astro.props;
+---
+
+<section class="story" aria-label={label} style={`--count: ${count}`}>
+  <div class="stage">
+    <Hero title={title} onward={onward}>
+      <slot name="words" slot="words" />
+      <slot name="intro" slot="intro" />
+      <slot />
+      {stops.length > 0 && (
+        <nav class="markers" aria-label="Parts of this page">
+          {stops.map((stop, index) => <button type="button" class:list={{ turn: turns.includes(index) }} aria-label={stop}></button>)}
+        </nav>
+      )}
+    </Hero>
+  </div>
+  <slot name="over" />
+</section>

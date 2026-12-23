@@ -1,0 +1,32 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import type { HTMLAttributes } from 'astro/types';
+
+export interface Placement extends Pick<HTMLAttributes<'img'>, 'class' | 'sizes' | 'loading'> {
+  width?: number;
+  widths?: number[];
+  /** Cuts the drawing off at its waterline. */
+  afloat?: boolean;
+}
+interface Props extends Placement {
+  painting: ImageMetadata;
+  /** Share of the painting that sits under water. */
+  draft?: number | string;
+  /** How far it drifts up and down in the menu, as a share of its height. */
+  bob?: number;
+  /** How far it tips from side to side in the menu. */
+  rock?: number;
+  /** Where its light shines in the menu, from the bottom left corner. */
+  lamp?: [number, number];
+}
+const { painting, draft = 0, bob = 0, rock = 0, lamp = [0, 0], afloat = false, width = painting.width, loading = 'eager', class: name, ...rest } = Astro.props;
+const traits = { '--draft': draft, '--bob': bob, '--rock': rock, '--lamp-x': lamp[0], '--lamp-y': lamp[1] };
+---
+
+<Image src={painting} alt="" width={width} loading={loading} class:list={['drawing', { afloat }, name]} style={traits} {...rest} />
+
+<style is:global>
+  :where(.drawing) { display: block; height: auto; user-select: none; }
+  :where(.drawing.afloat) { clip-path: inset(0 0 calc(100% * var(--draft))); }
+</style>

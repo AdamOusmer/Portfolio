@@ -1,4 +1,25 @@
 ---
-import En404 from '../404.astro';
+import Layout from '../../layouts/Layout.astro';
+import Lake from '../../ui/Lake.astro';
+import LakePreload from '../../ui/LakePreload.astro';
+import Link from '../../ui/Link.astro';
 ---
-<En404 />
+
+<Layout overScene opening={false} lang="fr" title="Page introuvable, Adam Ousmer" description="Cette page n’existe pas.">
+  <LakePreload slot="head" sizes="max(125vw, 125svh)" />
+  <main>
+    <Lake />
+    <div class="content">
+      <h1>Page introuvable</h1>
+      <p>Cette adresse mène en eau libre.</p>
+      <Link href="/fr/" arrow="on">Retour à la page d’accueil</Link>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  main { height: max(100svh, 560px); }
+  .content { position: relative; width: var(--column); margin-inline: auto; padding-block: clamp(88px, 13svh, 160px) 0; color: var(--sky-ink); }
+  h1 { margin: 0; font: 400 clamp(44px, 5.4vw, 88px)/1 var(--display); letter-spacing: -.02em; }
+  p { margin: 20px 0 10px; font-size: clamp(18px, 1.6vw, 24px); }
+</style>

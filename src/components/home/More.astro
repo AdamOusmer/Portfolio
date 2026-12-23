@@ -1,0 +1,12 @@
+---
+import Link from '../../ui/Link.astro';
+
+interface Props { href: string }
+const { href } = Astro.props;
+---
+
+<p><Link href={href} arrow="on"><slot /></Link></p>
+
+<style>
+  p { margin: 14px 0 0; }
+</style>
