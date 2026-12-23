@@ -1,7 +1,8 @@
 import { summit, type Mountain, type Point } from './mountain';
 
-/** The window, in pixels. */
-export interface Room { wide: number; tall: number }
+/** The canvas, in pixels. The view is composed for the part above `below`, which lies behind the browser's bar. */
+export interface Room { wide: number; tall: number; below?: number }
+export const seenOf = ({ tall, below = 0 }: Room) => tall - below;
 /** Where the visitor stands: how far round the mountain, how far to the left of the spot they look at, how far out and how high that spot is, how far they are from it, and where it and the horizon sit on the screen, from the bottom left corner. */
 export interface Stance { yaw: number; aside: number; out: number; y: number; away: number; across: number; up: number; horizon: number }
 
@@ -12,7 +13,7 @@ const { PI, sin, cos, min, max, round, hypot } = Math;
 export const upright = ({ wide, tall }: Room) => wide < tall * .95;
 
 function whole(room: Room): Stance {
-  const { wide, tall } = room;
+  const { wide } = room, tall = seenOf(room);
   if (upright(room)) return { yaw: 0, aside: PI * .4, out: 0, y: 0, away: max(focal * summit / .5, focal * 19.2 * tall / wide), across: .5, up: .23, horizon: .275 };
   return { yaw: 0, aside: PI * .4, out: 0, y: 0, away: max(focal * summit / .70, focal * 17 / .74 * tall / wide), across: .585, up: .2, horizon: .238 };
 }
@@ -27,7 +28,7 @@ export function stanceAt(chapter: number, room: Room, { count, asides, placeOf, 
   }
   const [x, y, z] = placeOf(chapter - 1), aside = asides[chapter - 1], at = { yaw: turnOf(chapter - 1) - aside, aside, out: hypot(x, z), y: y + .5 };
   if (tall) {
-    const short = max(0, min(1, (800 - room.tall) / 130));
+    const short = max(0, min(1, (800 - seenOf(room)) / 130));
     return { ...at, away: 11 + 1.5 * short, across: .5, up: .74 + .05 * short, horizon: .40 };
   }
   return { ...at, away: 9, across: .44, up: .50, horizon: .20 - .084 * chapter / count };
@@ -41,11 +42,12 @@ export function stepBack(stance: Stance, breath: number): Stance {
 export interface Camera { eye: Point; yaw: number; lens: [number, number, number, number] }
 
 /** The horizon stays level: the lens shifts instead of tilting. */
-export function cameraOf({ yaw, aside, out, y, away, across, up, horizon }: Stance, { wide, tall }: Room): Camera {
+export function cameraOf({ yaw, aside, out, y, away, across, up, horizon }: Stance, room: Room): Camera {
+  const { wide, tall } = room, open = seenOf(room);
   const height = max(lowest, y - (up - horizon) * away / focal), turn = yaw + aside;
   return {
     eye: [sin(turn) * out + sin(yaw) * away, height, cos(turn) * out + cos(yaw) * away], yaw,
-    lens: [2 * focal * tall / wide, 2 * focal, across * 2 - 1, (up - (y - height) * focal / away) * 2 - 1],
+    lens: [2 * focal * open / wide, 2 * focal * open / tall, across * 2 - 1, (1 - (1 - up + (y - height) * focal / away) * open / tall) * 2 - 1],
   };
 }
 

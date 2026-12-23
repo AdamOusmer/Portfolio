@@ -76,3 +76,13 @@ test('the whole mountain fits, before the climb and after it', () => {
     });
   }
 });
+
+test('the view stays where it is when the canvas goes on behind the browser bar', () => {
+  const phone = { wide: 402, tall: 714 }, below = 100, longer = { wide: 402, tall: 714 + below, below };
+  for (const mountain of mountains) for (let chapter = 0; chapter <= mountain.count + 1; chapter++) {
+    const spot = mountain.placeOf(Math.max(0, Math.min(mountain.count - 1, chapter - 1)));
+    const [short, long] = [phone, longer].map(room => seen(spot, cameraOf(stanceAt(chapter, room, mountain), room)));
+    expect(long.across).toBeCloseTo(short.across);
+    expect((1 - long.up) * longer.tall).toBeCloseTo((1 - short.up) * phone.tall);
+  }
+});

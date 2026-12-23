@@ -2,6 +2,7 @@ import matteSource from '../../assets/clouds/garden-matte.webp';
 import openLake from '../../assets/home/open.webp';
 import { onLeave, release, watch } from '../../crossing/lifetime';
 import { enter, onPlace } from '../../crossing/places';
+import { behind } from '../../layouts/steady';
 import { opening } from '../../opening/opening';
 import breeze from '../breeze.glsl?raw';
 import { createClouds, loadClouds } from '../clouds';
@@ -77,6 +78,8 @@ async function start(works: HTMLElement, signal: AbortSignal) {
   let room: Room = { wide: 1, tall: 1, air: 1 };
   /** Depth of the water while the projects turn, and under each one once it is chosen. */
   let shallow = 1, deep: number[] = [];
+  /** The part of the water that lies behind the browser's bar. */
+  let below = 0;
   let [shoreline, unpainted] = [0, 1];
   let poses: Pose[] = [];
   let yaws: number[] = [];
@@ -280,7 +283,7 @@ async function start(works: HTMLElement, signal: AbortSignal) {
   function settle(level: number) {
     if (Math.abs(level - shoreline) < .02) return;
     shoreline = level;
-    const { wide, tall } = room, high = max(wide * .58, (tall - shallow) / (1 - waterline), max(...deep) * 2.6), broad = high * 16 / 9;
+    const { wide, tall } = room, high = max(wide * .58, (tall - shallow) / (1 - waterline), (max(...deep) - below) * 2.6), broad = high * 16 / 9;
     art = [(wide - broad) / 2 / wide, (shoreline - high * waterline) / tall, broad / wide, high / tall];
     for (const block of words) block.style.translate = `0 ${(-shoreline).toFixed(2)}px`;
   }
@@ -297,7 +300,8 @@ async function start(works: HTMLElement, signal: AbortSignal) {
     const [wide, tall] = [frame.clientWidth, frame.clientHeight];
     if (!wide || !tall) return;
     const under = (selector: string) => words.map(block => { const { offsetTop, offsetHeight } = block.querySelector<HTMLElement>(selector)!; return offsetTop + offsetHeight; });
-    const depthOf = (most: number) => round(min(tall * .64, most + belowWords));
+    below = behind();
+    const depthOf = (most: number) => round(min((tall - below) * .64, most + belowWords) + below);
     shallow = depthOf(max(...under('h2'), ...under('.glance')));
     deep = under('.more').map(depthOf);
     room = { wide, tall, air: tall - shallow };

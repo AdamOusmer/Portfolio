@@ -88,15 +88,18 @@ const preview = await getImage({ src: shapes[clouds].painting, width: 1200, form
     position: absolute;
     z-index: -1;
     inset: calc(1px - var(--crest)) 0 auto;
-    height: 60svh;
+    height: calc(60 * var(--svh));
     background: linear-gradient(color-mix(in srgb, var(--morning) 72%, transparent) 0 0), var(--strokes) 0 0 / 1300px var(--morning);
     background-blend-mode: normal, soft-light;
     mask: var(--wave) 0 0 / 100% var(--crest) no-repeat, linear-gradient(#000 60%, transparent) 0 calc(var(--crest) - 1px) / 100% calc(100% - var(--crest) + 1px) no-repeat;
   }
   section { display: grid; gap: 24px; padding-block: clamp(32px, 4vw, 56px) clamp(40px, 5vw, 72px); }
   h2 { margin: 0 0 10px; font-size: clamp(34px, 4vw, 58px); font-family: var(--display); font-weight: 400; line-height: 1.05; letter-spacing: -.02em; }
+  @supports (-webkit-touch-callout: none) {
+    .top { --brow: linear-gradient(var(--strip), transparent 64px); }
+  }
   @media (max-width: 799px) {
-    .top::before { background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--paper) 55%, transparent) 60%), var(--reading-veil); }
+    .top::before { background: var(--brow, none), linear-gradient(90deg, transparent, color-mix(in srgb, var(--paper) 55%, transparent) 60%), var(--reading-veil); }
   }
   @media (min-width: 800px) {
     .top { grid-template-columns: 1fr 1fr; gap: clamp(32px, 4vw, 64px); align-items: center; }

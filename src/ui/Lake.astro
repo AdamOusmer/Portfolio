@@ -7,7 +7,7 @@ import Clouds from './Clouds.astro';
 </div>
 
 <style>
-  :global(:root) { --shore: 42svh; --lake-tall: max(56.25vw, 70svh); --lake-end: calc(42svh + var(--lake-tall) * .311); }
+  :global(:root) { --shore: calc(42 * var(--svh)); --lake-tall: max(56.25vw, 70 * var(--svh)); --lake-end: calc(42 * var(--svh) + var(--lake-tall) * .311); }
   .lake {
     position: absolute;
     inset: 0 0 auto;
@@ -24,7 +24,7 @@ import Clouds from './Clouds.astro';
     translate: -50%;
   }
   @media (min-aspect-ratio: 4/5) {
-    :global(:root) { --lake-tall: max(70vw, 70svh); }
+    :global(:root) { --lake-tall: max(70vw, 70 * var(--svh)); }
     .art { left: auto; right: 0; translate: none; }
   }
   .art :global(:is(img, canvas)) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }

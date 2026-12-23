@@ -12,11 +12,12 @@ const skies = {
 const [square, wide] = [.8, 1.8];
 /** `--horizon` in Hero.astro, for upright and for other screens. */
 const horizons = { upright: .68, other: .66 };
+/** `--short` in tokens.css. */
 const shortPhone = '(max-aspect-ratio: 4/5) and (max-height: 700px)';
 
 /** The painting for a sky that is `across` horizons wide. */
 export function skyFor(across: number) {
-  if (matchMedia(shortPhone).matches) return skies.open;
+  if (Number(getComputedStyle(document.documentElement).getPropertyValue('--short'))) return skies.open;
   return across < square ? skies.tall : across < wide ? skies.square : skies.wide;
 }
 

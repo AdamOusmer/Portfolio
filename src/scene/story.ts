@@ -1,5 +1,6 @@
 import { watch } from '../crossing/lifetime';
 import { toPlace } from '../layouts/scroll';
+import { onResize, steadyHeight } from '../layouts/steady';
 import { follow, type Spring } from './motion';
 import { away, createSheet, type Sheet } from './paper/sheet';
 import type { Shape } from './paper/shapes';
@@ -95,7 +96,7 @@ export function createStory(section: HTMLElement, chapters: Chapter[], { places,
 
   function place() {
     const top = docTop - scrollY;
-    return places ? placeIn(places(innerHeight), -top) : clamp(-top / (docHeight - innerHeight)) * last;
+    return places ? placeIn(places(steadyHeight()), -top) : clamp(-top / (docHeight - steadyHeight())) * last;
   }
   function show(next: number) {
     current = next;
@@ -111,11 +112,11 @@ export function createStory(section: HTMLElement, chapters: Chapter[], { places,
   }
   function go(index: number) {
     const { top, height } = section.getBoundingClientRect();
-    toPlace(scrollY + top + (places ? places(innerHeight)[index][0] : (height - innerHeight) * index / last));
+    toPlace(scrollY + top + (places ? places(steadyHeight())[index][0] : (height - steadyHeight()) * index / last));
   }
   const wide = ({ width, height }: Stage) => width > height;
   /** Short screens have no room above the word to move the waterline up. */
-  const tiltOf = ({ tilt }: Outlook, height: number) => tilt < 0 && height < shortScreen ? 0 : tilt;
+  const tiltOf = ({ tilt }: Outlook) => tilt < 0 && steadyHeight() < shortScreen ? 0 : tilt;
 
   /** Finishes one fold before the next, except when the visitor is already further on. */
   function fold(wanted: Shape | null, seconds: number) {
@@ -149,7 +150,7 @@ export function createStory(section: HTMLElement, chapters: Chapter[], { places,
   section.classList.add('live');
   show(current);
   resync();
-  addEventListener('resize', resync, { passive: true, signal });
+  onResize(resync, signal);
   watch(new ResizeObserver(resync), document.body, signal);
 
   return {
@@ -182,7 +183,7 @@ export function createStory(section: HTMLElement, chapters: Chapter[], { places,
       }
       const target = word !== wanted || !word ? 0 : word === chapters[0].word ? lifted(at) : 1;
       follow(rise, target, word === wanted ? word === chapters[0].word ? 9 : 4.6 : 8.5, seconds);
-      const wantedOutlook = { ...chapters[current].outlook, tilt: tiltOf(chapters[current].outlook, stage.height) };
+      const wantedOutlook = { ...chapters[current].outlook, tilt: tiltOf(chapters[current].outlook) };
       for (const key of Object.keys(outlook) as (keyof Outlook)[]) follow(outlook[key], wantedOutlook[key], drifting, seconds);
       standsAt = wide(stage) ? stand : .75;
       follow(lean, pointer, 3, seconds);

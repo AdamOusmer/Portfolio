@@ -35,11 +35,11 @@ const posts = await newestFirst();
 </Layout>
 
 <style>
-  main { min-height: calc(100svh - 100px); }
-  .content { position: relative; width: var(--column); margin-inline: auto; padding-block: clamp(88px, 13svh, 160px) clamp(56px, 7vw, 104px); transition: opacity 1.4s cubic-bezier(.4, 0, .2, 1); }
+  main { min-height: calc(100 * var(--svh) - 100px); }
+  .content { position: relative; width: var(--column); margin-inline: auto; padding-block: clamp(88px, 13 * var(--svh), 160px) clamp(56px, 7vw, 104px); transition: opacity 1.4s cubic-bezier(.4, 0, .2, 1); }
   :global(.opening) .content { opacity: 0; }
   h1 { margin: 0; color: var(--sky-ink); font-size: clamp(56px, 7vw, 112px); font-family: var(--display); font-weight: 400; line-height: 1; letter-spacing: -.02em; }
-  ul { display: grid; gap: 44px clamp(20px, 2.4vw, 32px); margin: clamp(28px, 6svh, 64px) 0 0; padding: 0; list-style: none; }
+  ul { display: grid; gap: 44px clamp(20px, 2.4vw, 32px); margin: clamp(28px, 6 * var(--svh), 64px) 0 0; padding: 0; list-style: none; }
   ul :global(.cover) { box-shadow: var(--aura); }
   @media (min-width: 700px) { ul { grid-template-columns: repeat(2, 1fr); } }
 </style>

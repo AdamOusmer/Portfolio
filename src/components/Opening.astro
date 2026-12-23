@@ -35,7 +35,7 @@ const first = { en: 'Starting from a blank page.', fr: 'On part d’une page bla
 
 <style>
   .loading {
-    --size: min(14.35vw, 38svh);
+    --size: min(14.35vw, 38 * var(--svh));
     position: fixed;
     inset: 0;
     z-index: 10;
@@ -45,11 +45,11 @@ const first = { en: 'Starting from a blank page.', fr: 'On part d’une page bla
   }
   .wet { background: none; }
   :global(.opening) .loading { display: block; }
-  :global(.opening) { background: var(--sheet-paper); }
   :global(.opening :is(main, header, footer) *) { animation-play-state: paused !important; }
   :global(.opening .follower) { visibility: hidden; }
 
-  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* Reaches behind the browser's bars, so that it never has to follow them. */
+  canvas { position: absolute; inset: 0; width: 100%; height: max(100lvh, 100%); }
   .waterline { position: absolute; inset: 0 0 auto; height: var(--shore); overflow: hidden; }
   .count {
     position: absolute;
@@ -70,7 +70,7 @@ const first = { en: 'Starting from a blank page.', fr: 'On part d’une page bla
   .ferry {
     position: absolute;
     left: 0;
-    top: calc(var(--shore) + 5svh);
+    top: calc(var(--shore) + 5 * var(--svh));
     --length: clamp(92px, 10vw, 160px);
     --under: calc(var(--length) * var(--boat-tall) * var(--boat-draft) * -1);
     width: var(--length);
@@ -83,7 +83,7 @@ const first = { en: 'Starting from a blank page.', fr: 'On part d’une page bla
   .aside {
     position: absolute;
     left: var(--edge);
-    top: clamp(96px, 15svh, 180px);
+    top: clamp(96px, 15 * var(--svh), 180px);
     margin: 0;
     font-size: clamp(22px, 2.1vw, 34px);
     line-height: 1.25;
@@ -91,11 +91,13 @@ const first = { en: 'Starting from a blank page.', fr: 'On part d’une page bla
     color: var(--sky-ink);
     transition: opacity .22s;
   }
-  @media (max-aspect-ratio: 4/5) {
-    .loading { --size: min(25vw, 19svh); }
-    .aside { top: 66px; }
+  @supports (-webkit-touch-callout: none) {
+    @media (max-width: 900px), (max-aspect-ratio: 1/1) {
+      .loading { position: absolute; bottom: auto; height: calc(100 * var(--svh) + var(--behind)); }
+    }
   }
-  @media (max-aspect-ratio: 4/5) and (max-height: 700px) {
-    .loading { --size: min(25vw, 12svh); }
+  @media (max-aspect-ratio: 4/5) {
+    .loading { --size: min(25vw, (19 - 7 * var(--short)) * var(--svh)); }
+    .aside { top: 66px; }
   }
 </style>

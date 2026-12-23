@@ -3,6 +3,7 @@ import { boat } from '../scene/boat';
 import { flow, follow, type Spring } from '../scene/motion';
 import { createDrift } from './drift';
 import { settled } from './settled';
+import { onResize } from './steady';
 
 const longestStep = 1 / 24;
 const restAfter = 1.2;
@@ -207,7 +208,7 @@ export function setupFollower(box: HTMLElement, signal: AbortSignal) {
     moor();
     resume();
   }, { signal });
-  addEventListener('resize', moor, { signal });
+  onResize(moor, signal);
   function arrive() {
     drift.arrive();
     quietFor = 0;

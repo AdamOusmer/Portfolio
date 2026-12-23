@@ -1,24 +1,24 @@
 .story {
   position: relative;
   :is(h2, h3, p) { margin: 0; }
-  h2 { max-width: 12em; font-family: var(--display); font-size: clamp(32px, min(3.7vw, 6.4svh), 66px); font-weight: 400; line-height: 1.04; letter-spacing: -.02em; text-wrap: balance; }
+  h2 { max-width: 12em; font-family: var(--display); font-size: clamp(32px, min(3.7vw, 6.4 * var(--svh)), 66px); font-weight: 400; line-height: 1.04; letter-spacing: -.02em; text-wrap: balance; }
   .chapter > p { max-width: 27em; margin-top: 14px; font-size: clamp(17px, 1.35vw, 22px); line-height: 1.45; text-wrap: pretty; }
   .chapter > .date { color: var(--accent); }
   .date + p { margin-top: 6px; }
 
   &:not(.live) :is(.word:not(h1), .markers) { display: none; }
-  &:not(.live) .hero { background: var(--paper); height: auto; min-height: 0; padding-top: max(100svh, 560px); overflow: clip; }
-  &:not(.live) .hero > .painted { height: calc(max(100svh, 560px) * var(--horizon) / 100); }
-  &:not(.live) .hero > :is(canvas, .world) { bottom: auto; height: max(100svh, 560px); }
-  &:not(.live) .onward { top: calc(max(100svh, 560px) - 62px); bottom: auto; }
+  &:not(.live) .hero { background: var(--paper); height: auto; min-height: 0; padding-top: max(100 * var(--svh), 560px); overflow: clip; }
+  &:not(.live) .hero > .painted { height: calc(max(100 * var(--svh), 560px) * var(--horizon) / 100); }
+  &:not(.live) .hero > :is(canvas, .world) { bottom: auto; height: max(100 * var(--svh), 560px); }
+  &:not(.live) .onward { top: calc(max(100 * var(--svh), 560px) - 62px); bottom: auto; }
   &:not(.live) .chapter:not(.intro) { position: relative; width: var(--column); margin: 72px auto 0; }
   &:not(.live) .chapter:last-of-type { padding-bottom: 72px; }
 
-  &.live { height: calc(100svh + (var(--count) - 1) * 62svh); }
+  &.live { height: calc(100 * var(--svh) + (var(--count) - 1) * 62 * var(--svh)); }
   &.live .stage { position: sticky; top: 0; }
   &.live .chapter {
     position: absolute;
-    top: clamp(96px, 15svh, 180px);
+    top: clamp(96px, 15 * var(--svh), 180px);
     left: var(--edge);
     z-index: 1;
     color: var(--sky-ink);
@@ -37,12 +37,12 @@
 
   .word { left: calc(var(--edge) - .03em); }
   .word > a { color: transparent; pointer-events: auto; }
-  .waterline > .word.year { font-size: min(var(--title), 23svh); }
+  .waterline > .word.year { font-size: min(var(--title), 23 * var(--svh)); }
 
   &:not(.live) .hero::after { display: none; }
   &.live.started:not(.ending) .hero::after { opacity: .3; }
 
-  .markers { position: absolute; z-index: 1; bottom: max(8px, env(safe-area-inset-bottom)); left: var(--edge); display: flex; opacity: 0; pointer-events: none; transition: opacity var(--calm); }
+  .markers { position: absolute; z-index: 1; bottom: calc(var(--behind) + max(8px, env(safe-area-inset-bottom))); left: var(--edge); display: flex; opacity: 0; pointer-events: none; transition: opacity var(--calm); }
   &.started .markers { opacity: 1; }
   .markers button { width: clamp(26px, 2.6vw, 44px); height: 44px; padding: 0 6px 0 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .markers .turn { margin-left: clamp(8px, 1vw, 18px); }
@@ -58,6 +58,6 @@
     &.live .chapter { top: 66px; right: var(--edge); }
     h2 { max-width: min(11em, 100% - 104px); font-size: clamp(23px, 6.9vw, 52px); }
     .chapter > p { margin-top: 8px; font-size: 16px; line-height: 1.35; }
-    .waterline > .word.year { font-size: min(17.5vw, 12svh); }
+    .waterline > .word.year { font-size: min(17.5vw, 12 * var(--svh)); }
   }
 }

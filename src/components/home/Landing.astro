@@ -90,8 +90,9 @@ const words = {
 </Story>
 
 <style is:global>
+  @property --open { syntax: '<number>'; inherits: false; initial-value: 0; }
+  @keyframes open { to { --open: 1; } }
   .story:has(.column) {
-    --open: 0;
     --frame: 24px;
     --side: 56%;
     /* Moves the owl and the sun into the frame. */
@@ -100,6 +101,15 @@ const words = {
     .stage { overflow: clip; }
     .stage { clip-path: inset(calc(var(--open) * var(--frame)) calc(var(--open) * var(--frame)) calc(var(--open) * var(--frame)) calc(var(--open) * var(--side)) round calc(var(--open) * var(--corner-l))); }
     &.live .hero { translate: calc(var(--open) * var(--shift)); }
+    @supports (animation-timeline: scroll()) {
+      &.live :is(.stage, .hero) {
+        animation-name: open;
+        animation-timing-function: cubic-bezier(.33333, 0, .66667, 1);
+        animation-fill-mode: both;
+        animation-timeline: scroll(root block);
+        animation-range: 0px calc(60 * var(--svh));
+      }
+    }
     &.live.started .hero::after { opacity: 0; }
     .shots { position: absolute; left: calc(var(--side) + 4% - var(--shift)); right: calc(4% + var(--frame) + var(--shift)); bottom: calc(100% - var(--waterline)); height: 40%; overflow: hidden; pointer-events: none; -webkit-box-reflect: below 0 linear-gradient(transparent 60%, #0006); }
     .shots img { position: absolute; bottom: 0; width: 100%; height: auto; max-height: 100%; object-fit: cover; object-position: top; border-radius: var(--corner-screen) var(--corner-screen) 0 0; translate: 0 102%; transition: translate .4s cubic-bezier(.5, 0, .8, .4); }
@@ -112,7 +122,7 @@ const words = {
     box-sizing: border-box;
     width: min(540px, 100% - 2 * var(--edge));
     margin-inline: max(var(--edge), (var(--side) - 540px) / 2) auto;
-    padding-block: 18svh 10svh;
+    padding-block: calc(18 * var(--svh)) calc(10 * var(--svh));
     --sheet-ink: var(--sky-ink);
     --sheet-quiet: color-mix(in srgb, var(--sky-ink) 78%, var(--sky-high));
     color: var(--sheet-ink);
@@ -134,7 +144,7 @@ const words = {
   @property --soaked { syntax: '<percentage>'; inherits: false; initial-value: 150%; }
   .column .face { mask-image: radial-gradient(circle at 48% 42%, #000 calc(var(--soaked) - 45%), transparent var(--soaked)); }
   @keyframes ink { from { --soaked: 0%; } }
-  .live .column { margin-top: 10svh; }
+  .live .column { margin-top: calc(10 * var(--svh)); }
 
   @media (max-width: 900px), (max-aspect-ratio: 1/1) {
     .story:has(.column) {
@@ -151,6 +161,7 @@ const words = {
 <script>
   import { achievements, education, folded, work } from '../../cv';
   import { onPage } from '../../crossing/page';
+  import { onResize, steadyHeight } from '../../layouts/steady';
   import type { Shape } from '../../scene/paper/shapes';
   import { startStory } from '../../scene/start';
   import { createStory } from '../../scene/story';
@@ -203,13 +214,14 @@ const words = {
 
     surfacing([...section.querySelectorAll<HTMLElement>('.column > p, .column header > *, .column section > :is(h3, p), .column li:not(.tools li), .tools .group')], signal);
 
-    const stage = section.querySelector<HTMLElement>('.stage')!;
+    if (CSS.supports('animation-timeline: scroll()')) return story;
+    const readers = section.querySelectorAll<HTMLElement>('.stage, .hero');
     const open = () => {
-      const part = Math.min(1, Math.max(0, scrollY / (innerHeight * .6)));
-      stage.style.setProperty('--open', (part * part * (3 - 2 * part)).toFixed(4));
+      const part = Math.min(1, Math.max(0, scrollY / (steadyHeight() * .6)));
+      for (const reader of readers) reader.style.setProperty('--open', (part * part * (3 - 2 * part)).toFixed(4));
     };
     addEventListener('scroll', open, { passive: true, signal });
-    addEventListener('resize', open, { signal });
+    onResize(open, signal);
     open();
     return story;
   }));

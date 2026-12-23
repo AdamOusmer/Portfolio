@@ -21,6 +21,6 @@ const words = {
 </Layout>
 
 <style is:global>
-  :root { --shore: 80svh; }
-  @media (max-aspect-ratio: 19/20) { :root { --shore: 76svh; } }
+  :root { --shore: calc(80 * var(--svh)); }
+  @media (max-aspect-ratio: 19/20) { :root { --shore: calc(76 * var(--svh)); } }
 </style>

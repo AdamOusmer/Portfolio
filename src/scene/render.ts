@@ -93,7 +93,7 @@ export function startScene({ hero, canvas, title, story, signal }: Elements) {
     return loaded.get(shape)!;
   }
 
-  const choose = () => skyFor(canvas.clientWidth / (horizonShare() * canvas.clientHeight));
+  const choose = () => skyFor(canvas.clientWidth / shoreline());
   function framing(near = 1) {
     const across = width / horizon;
     const zoom = Math.max(1, across / aspect) * near;
@@ -106,7 +106,7 @@ export function startScene({ hero, canvas, title, story, signal }: Elements) {
     const right = 1 - inset / (aspect * zoom);
     return { left: right - width / horizon / (aspect * zoom), right, bottom: 0, top: Math.min(1, (1 + tilted / horizon) / zoom) };
   }
-  const horizonShare = () => parseFloat(getComputedStyle(hero).getPropertyValue('--horizon')) / 100;
+  const shoreline = () => title.parentElement!.getBoundingClientRect().height;
 
   async function sketch() {
     const { shape } = choose();
@@ -214,7 +214,7 @@ export function startScene({ hero, canvas, title, story, signal }: Elements) {
     if (!force && clientWidth === width && clientHeight === height) return;
     width = clientWidth;
     height = clientHeight;
-    horizon = horizonShare() * height;
+    horizon = shoreline();
     const scale = fidelity.scale(width, height);
     canvas.width = Math.round(width * scale);
     canvas.height = Math.round(height * scale);

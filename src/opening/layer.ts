@@ -1,7 +1,8 @@
+import { onResize } from '../layouts/steady';
 import { smooth } from '../scene/motion';
 import { link } from '../scene/program';
 import fragment from './layer.frag?raw';
-import { leaves, opening, type Box, type View } from './opening';
+import { leaves, measuredFrom, opening, type View } from './opening';
 import { createShow, ferry } from './show';
 import { createWash } from './wash';
 
@@ -12,6 +13,8 @@ const sinks = .25;
 const sunk = 1.05;
 /** The last strokes need time to dry, so the painting runs a little ahead of the count. */
 const ahead = 1.1;
+/** How much of the scene is painted when the paint covers the whole top edge. */
+const covers = .14;
 /** Frames between two looks at the sky, which stands still. */
 const glance = 6;
 const longestStep = 1 / 24;
@@ -24,6 +27,7 @@ function createPainter(gl: WebGL2RenderingContext, canvas: HTMLCanvasElement) {
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   const { program, uniform } = link(gl, vertex, fragment);
+  const budget = matchMedia('(pointer: coarse)').matches ? 1_100_000 : 2_000_000;
 
   function hold(unit: number, minify: number) {
     const texture = gl.createTexture();
@@ -45,6 +49,7 @@ function createPainter(gl: WebGL2RenderingContext, canvas: HTMLCanvasElement) {
     return buffer;
   });
   if (!lay) return null;
+  let scale = 1;
   let laid = '';
   let looks = 0;
 
@@ -62,6 +67,12 @@ function createPainter(gl: WebGL2RenderingContext, canvas: HTMLCanvasElement) {
   }
 
   return {
+    fit() {
+      const { clientWidth, clientHeight } = canvas;
+      scale = Math.min(devicePixelRatio, Math.sqrt(budget / (clientWidth * clientHeight)));
+      const [width, height] = [Math.round(clientWidth * scale), Math.round(clientHeight * scale)];
+      if (canvas.width !== width || canvas.height !== height) Object.assign(canvas, { width, height });
+    },
     see(view: View) {
       gl.activeTexture(gl.TEXTURE0 + units.scene);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
@@ -75,7 +86,6 @@ function createPainter(gl: WebGL2RenderingContext, canvas: HTMLCanvasElement) {
       laid = '';
     },
     paint({ box, horizon, sun, clouds, fades = 1 }: View) {
-      const scale = canvas.height / innerHeight;
       const horizonLine = horizon * scale;
       const sheet = {
         width: canvas.width, height: canvas.height, horizonLine, clouds, sun,
@@ -90,7 +100,7 @@ function createPainter(gl: WebGL2RenderingContext, canvas: HTMLCanvasElement) {
       for (const name of ['scene', 'sky', 'wash'] as const) gl.uniform1i(uniform(name), units[name]);
       gl.uniform2f(uniform('size'), canvas.width, canvas.height);
       gl.uniform1f(uniform('horizonLine'), horizonLine);
-      gl.uniform4f(uniform('place'), box.left * scale, (innerHeight - box.bottom) * scale, box.width * scale, box.height * scale);
+      gl.uniform4f(uniform('place'), box.left * scale, canvas.height - box.bottom * scale, box.width * scale, box.height * scale);
       gl.uniform1f(uniform('fades'), fades);
       gl.uniform1f(uniform('broad'), clouds[2]);
       gl.uniform1f(uniform('painted'), opening.progress.value * ahead);
@@ -104,14 +114,16 @@ function createPainter(gl: WebGL2RenderingContext, canvas: HTMLCanvasElement) {
 export function startOpening(layer: HTMLElement) {
   if (!opening.playing) return layer.remove();
   const { progress } = opening;
+  const over = new AbortController();
   const canvas = layer.querySelector('canvas')!;
   const gl = canvas.getContext('webgl2', { antialias: false, depth: false });
   const painter = gl && createPainter(gl, canvas);
   if (!gl || !painter) return finish();
   const show = createShow(layer);
-  const budget = matchMedia('(pointer: coarse)').matches ? 1_100_000 : 2_000_000;
   const waterline = layer.querySelector<HTMLElement>('.waterline')!;
   let view: View | null = null;
+  /** On an iPhone the layer scrolls along with the page. */
+  const top = () => layer.getBoundingClientRect().top;
   let last = 0;
 
   function finish() {
@@ -119,14 +131,7 @@ export function startOpening(layer: HTMLElement) {
     opening.end();
     gl?.getExtension('WEBGL_lose_context')?.loseContext();
     layer.remove();
-    removeEventListener('resize', fit);
-    removeEventListener('scroll', stay);
-    for (const sign of signs) removeEventListener(sign, progress.hurry);
-  }
-  function fit() {
-    const scale = Math.min(devicePixelRatio, Math.sqrt(budget / (innerWidth * innerHeight)));
-    canvas.width = Math.round(innerWidth * scale);
-    canvas.height = Math.round(innerHeight * scale);
+    over.abort();
   }
   /** A page reloaded further down has no scene to paint. */
   function stay() {
@@ -136,7 +141,7 @@ export function startOpening(layer: HTMLElement) {
 
   function touch(horizon: number, sun: number) {
     const { since } = opening;
-    const deep = (share: number) => horizon + (innerHeight - horizon) * share;
+    const deep = (share: number) => top() + horizon + (innerHeight - horizon) * share;
     if (since > sinks && since < sunk) opening.wake = { x: innerWidth * (.5 + sun * horizon / innerWidth * .5 + .05 * Math.sin(since * 9)), y: deep(.05) };
     else opening.wake = since === 0 && show.across > 0 && show.across < 1 ? { x: show.across * innerWidth, y: deep(.1) } : null;
   }
@@ -154,18 +159,19 @@ export function startOpening(layer: HTMLElement) {
       touch(horizon, view.sun[0]);
       painter!.paint(view);
       layer.classList.add('wet');
+      layer.classList.toggle('covered', value > covers);
     }
     requestAnimationFrame(tick);
   }
 
-  opening.attend({ map: painter.map, see(next) { painter.see(next); view = next; } });
-  for (const sign of signs) addEventListener(sign, progress.hurry, { once: true, passive: true });
-  addEventListener('resize', fit);
-  addEventListener('scroll', stay, { passive: true });
+  opening.attend({ map: painter.map, see(next) { view = measuredFrom(top(), next); painter.see(view); } });
+  for (const sign of signs) addEventListener(sign, progress.hurry, { once: true, passive: true, signal: over.signal });
+  onResize(painter.fit, over.signal);
+  addEventListener('scroll', stay, { passive: true, signal: over.signal });
   canvas.addEventListener('webglcontextlost', opening.end);
   progress.arrive('scene');
   document.fonts.ready.then(() => progress.arrive('letters'));
-  fit();
+  painter.fit();
   stay();
   requestAnimationFrame(tick);
 }

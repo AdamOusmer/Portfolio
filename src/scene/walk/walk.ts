@@ -2,6 +2,7 @@ import matteSource from '../../assets/clouds/drifts-matte.webp';
 import openLake from '../../assets/home/open.webp';
 import { onLeave, release, watch } from '../../crossing/lifetime';
 import { enter, onPlace } from '../../crossing/places';
+import { behind } from '../../layouts/steady';
 import { opening } from '../../opening/opening';
 import breeze from '../breeze.glsl?raw';
 import { close, createClouds, loadClouds } from '../clouds';
@@ -21,7 +22,7 @@ import lakeFragment from './lake.frag?raw';
 import { mountainOf, type Point } from './mountain';
 import printFragment from './print.frag?raw';
 import { aim, attributes, createSlope, header, type Program } from './slope';
-import { cameraOf, focal, seen, stanceAt, stepBack, upright, type Camera, type Room, type Stance } from './stance';
+import { cameraOf, focal, seen, seenOf, stanceAt, stepBack, upright, type Camera, type Room, type Stance } from './stance';
 import thingFragment from './thing.frag?raw';
 import thingVertex from './thing.vert?raw';
 import view from './view.glsl?raw';
@@ -160,7 +161,7 @@ async function start(walk: HTMLElement, signal: AbortSignal) {
     return papers.findIndex((_, index) => {
       if (cos(camera.yaw - turnOf(index)) < -.25 || risen[index].value < .5) return false;
       const [a, b, c] = placeOf(index), { across, up, away } = seen([a, b + .5, c], camera);
-      const reach = max(26, .62 * focal * room.tall / away);
+      const reach = max(26, .62 * focal * seenOf(room) / away);
       return away > 0 && hypot(across * room.wide - x, (1 - up) * room.tall - y) < reach;
     });
   }
@@ -236,7 +237,7 @@ async function start(walk: HTMLElement, signal: AbortSignal) {
     const [wide, tall] = [frame.clientWidth, frame.clientHeight];
     if (!wide || !tall) return;
     const fresh = room.wide === 1;
-    room = { wide, tall };
+    room = { wide, tall, below: behind() };
     scale = fidelity.scale(wide, tall);
     const [w, h] = [round(wide * scale), round(tall * scale)];
     berths = chapters.map(({ offsetTop }) => upright(room) ? tall - offsetTop + 34 : 120);
@@ -316,7 +317,7 @@ async function start(walk: HTMLElement, signal: AbortSignal) {
     papers.forEach((_, index) => {
       const [x, y, z] = placeOf(index), { across, up, away } = seen([x, y + .5, z], camera);
       if (!standing(index) || away < 1) return;
-      const tall = 1.1 * focal / away, wide = tall * room.tall / room.wide;
+      const tall = 1.1 * focal * seenOf(room) / room.tall / away, wide = tall * room.tall / room.wide;
       if (across + wide < 0 || across - wide > 1 || up + tall < 0 || up - tall > 1) return;
       area = join(area, [across - wide, up - tall, across + wide, up + tall]);
     });
@@ -367,7 +368,7 @@ async function start(walk: HTMLElement, signal: AbortSignal) {
       const { across, up, away } = seen([x + .3 * sin(time * .06 + index * 2), y, z], camera);
       const before = min(1, max(0, (axis - away + 1) / 2));
       if (away < 1 || (front && !before)) continue;
-      const w = wide * focal * room.tall / away / room.wide, h = w * part[3] / part[2] * sheetSlope * room.wide / room.tall;
+      const w = wide * focal * seenOf(room) / away / room.wide, h = w * part[3] / part[2] * sheetSlope * room.wide / room.tall;
       sheet(drift, { box: [(across - w / 2) * 2 - 1, up * 2 - 1, w * 2, h * 2], part, time, there: min(1, max(0, (away - 9) / 6)) * (front ? before : 1), calm: 0, rank: [width, height, away, Number(front)], share, ...sunny() }, { clouds: clouds.unit, matte: units.matte, depths: units.depth });
     }
   }
@@ -421,7 +422,7 @@ async function start(walk: HTMLElement, signal: AbortSignal) {
   function present() {
     const { left, top, width, height } = frame.getBoundingClientRect(), horizon = top + height * (1 - level());
     const { at, wide, part } = drifts[1], { across, up, away } = seen(at, camera);
-    const w = wide * focal * height / away / part[2], h = w * sheetSlope;
+    const w = wide * focal * seenOf(room) / away / part[2], h = w * sheetSlope;
     opening.show({
       picture: canvas, box: new DOMRect(left, top, width, height), horizon, sun: [(sunAcross() - .5) * width / horizon, .02],
       clouds: [((across - .5) * width - w * (part[0] + part[2] / 2)) / horizon, ((up - level()) * height - h * (part[1] - half)) / horizon, w / horizon, h * (1 - half) / horizon],
@@ -430,7 +431,7 @@ async function start(walk: HTMLElement, signal: AbortSignal) {
   }
   function label() {
     marks.forEach((mark, index) => {
-      const { across, up, away } = seen(placeOf(index), camera), beside = sideOf(index) * reaches[index] * paper * focal * room.tall / away;
+      const { across, up, away } = seen(placeOf(index), camera), beside = sideOf(index) * reaches[index] * paper * focal * seenOf(room) / away;
       mark.style.translate = `${(across * room.wide + beside).toFixed(1)}px ${((1 - up) * room.tall).toFixed(1)}px`;
     });
   }
