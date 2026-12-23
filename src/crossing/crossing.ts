@@ -68,6 +68,26 @@ const boats = () => Promise.all([...document.querySelectorAll<HTMLImageElement>(
 let art: Promise<unknown> | undefined;
 const fetchArt = () => art ??= Promise.all([boats(), decode(Object.assign(new Image(), { src: wake.src }))]).catch(() => { art = undefined; });
 
+/** The colour of the page at a height of the window, where `dark` names the parts that are not pale. */
+function groundAt(y: number, dark: string) {
+  const style = getComputedStyle(root);
+  const pale = !document.elementFromPoint(innerWidth / 2, y)?.closest(dark);
+  return pale && style.getPropertyValue('--morning') || style.getPropertyValue('--paper');
+}
+/** Behind the clock an iPhone shows the colour of the root, until the page is scrolled under it. */
+const overhead = () => scrollY < 4 ? getComputedStyle(root).backgroundColor : groundAt(1, 'footer');
+interface Farewell { '--from': string; '--was': string; '--under': string }
+/** What the next page has to know about the last one: how far it was scrolled, and its colours behind the clock and the bar. */
+const farewell = (): Farewell => ({ '--from': `${scrollY}px`, '--was': overhead(), '--under': groundAt(innerHeight - 1, 'footer, .hero') });
+function follow(traits: Partial<Farewell>) {
+  root.classList.add('turning');
+  for (const [name, value] of Object.entries(traits)) root.style.setProperty(name, value);
+}
+function settle() {
+  root.classList.remove('departing', 'turning');
+  for (const trait of ['--from', '--was', '--under']) root.style.removeProperty(trait);
+}
+
 function dress(sea: number) {
   root.classList.add('passing');
   root.style.setProperty('--sea', `${sea}px`);
@@ -75,6 +95,7 @@ function dress(sea: number) {
 function undress() {
   root.classList.remove('passing', 'holding', 'berthing');
   for (const trait of ['--sea', '--shift']) root.style.removeProperty(trait);
+  settle();
 }
 
 /** The boat that crosses, and how it sets off. Contact has a boat of its own, which sails in and stays. */
@@ -116,6 +137,7 @@ function room() {
 export function setupCrossing() {
   let latest = 0;
   let sea = 0;
+  let last: Partial<Farewell> = {};
   let wipeTrail = () => {};
 
   document.addEventListener('astro:before-preparation', event => {
@@ -126,7 +148,10 @@ export function setupCrossing() {
     if (withinBlog(event)) {
       event.loader = async () => {
         await load();
-        if (journey === latest) name('leaving', event.from, event);
+        if (journey !== latest) return;
+        name('leaving', event.from, event);
+        last = farewell();
+        root.classList.add('departing');
       };
       return;
     }
@@ -136,7 +161,9 @@ export function setupCrossing() {
       undress();
       find('.crossing-boat')!.hidden = true;
       sea = horizon();
+      last = farewell();
       dress(sea);
+      root.classList.add('departing');
     };
   });
 
@@ -147,18 +174,24 @@ export function setupCrossing() {
       viewTransition.ready.catch(() => {});
       return viewTransition.skipTransition();
     }
+    const journey = latest;
     if (withinBlog(event)) {
       document.addEventListener('astro:after-swap', () => {
         root.classList.add('crossed');
-        window.crossing = viewTransition.finished.finally(name('arriving', event.to, event)).catch(() => {});
+        follow(last);
+        const unname = name('arriving', event.to, event);
+        window.crossing = viewTransition.finished.finally(() => {
+          unname();
+          if (journey === latest) settle();
+        }).catch(() => {});
       }, { once: true });
       return;
     }
-    const journey = latest;
     let boat: ReturnType<typeof board>;
     document.addEventListener('astro:after-swap', () => {
       window.crossing = undefined;
       dress(sea);
+      follow(last);
       root.classList.add('holding');
       document.body.classList.add('after-boat');
       find('.crossing-trail')!.hidden = false;

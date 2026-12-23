@@ -4,6 +4,7 @@ import Boat from '../ui/drawings/Boat.astro';
 
 <div class="crossing-shore" aria-hidden="true"></div>
 <canvas class="crossing-trail" hidden aria-hidden="true"></canvas>
+<div class="crossing-foot" aria-hidden="true"></div>
 <div class="crossing-boat" transition:persist="crossing-boat" hidden aria-hidden="true">
   <div class="rocking"><Boat afloat loading="lazy" /><Boat afloat class="mirrored" loading="lazy" /></div>
 </div>
@@ -30,7 +31,7 @@ import Boat from '../ui/drawings/Boat.astro';
     .drawing { position: absolute; top: calc(var(--tall) * var(--boat-draft)); width: 100%; }
     .mirrored { top: calc(var(--tall) * (1 - var(--boat-draft))); scale: 1 -1; opacity: .3; }
   }
-  :is(.crossing-trail, .crossing-boat)[hidden] { display: none; }
+  :is(.crossing-trail, .crossing-boat)[hidden], .crossing-foot { display: none; }
 
   .passing :is(.hero, .lake, main, footer) { view-transition-name: none !important; }
   .passing .works > .frame > canvas { transition: none !important; }
@@ -60,6 +61,42 @@ import Boat from '../ui/drawings/Boat.astro';
     .passing::view-transition-new(boat) { animation: none; }
     .passing::view-transition-group(menu) { z-index: 5; }
     .passing .crossing-boat .rocking { animation: pitch 2.4s ease-in-out both; }
+  }
+  /* Safari cuts a page change off above its bar. So on iOS the next page takes no part in it: it lies there in full, under a picture of the last page that the boat takes away. */
+  @supports (-webkit-touch-callout: none) {
+    :root { view-transition-name: none; }
+    :is(.departing, .crossed) :is(.lake, .content, footer) { view-transition-name: none !important; }
+    .departing body { view-transition-name: page; background: inherit; background-blend-mode: inherit; }
+    ::view-transition-group(page) { animation: none; }
+    @media (prefers-reduced-motion: no-preference) {
+      .crossed main .content { animation: arrive .55s .12s var(--ease-surface) both; }
+      .passing::view-transition-old(page) {
+        mix-blend-mode: normal;
+        mask: linear-gradient(#000 0 0), url('../assets/crossing/wake.webp') no-repeat 0 calc(var(--from) + var(--sea) - 150vh) / 180vw 300vh;
+        mask-composite: subtract;
+        animation: clear 2.4s cubic-bezier(.4, .15, .55, .9) both;
+      }
+      /* The picture stops above the bar. Behind the bar the last page goes on as its plain colour. */
+      .passing.turning .crossing-foot {
+        --from: calc(-100 * var(--svh));
+        display: block;
+        position: absolute;
+        top: calc(100 * var(--svh));
+        left: 0;
+        z-index: 3;
+        width: 100%;
+        height: var(--behind);
+        background: var(--under);
+        mask: linear-gradient(#000 0 0), url('../assets/crossing/wake.webp') no-repeat 0 calc(var(--from) + var(--sea) - 150vh) / 180vw 300vh;
+        mask-composite: subtract;
+        animation: clear 2.4s cubic-bezier(.4, .15, .55, .9) both;
+        pointer-events: none;
+      }
+    }
+  }
+  @keyframes clear {
+    from { mask-position: 0 0, -188vw calc(var(--from) + var(--sea) - 150vh); }
+    to { mask-position: 0 0, 0 calc(var(--from) + var(--sea) + var(--shift, 0px) - 150vh); }
   }
   @keyframes leave { to { opacity: 0; } }
   @keyframes arrive { from { opacity: 0; transform: translateY(20px); } }

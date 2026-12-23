@@ -36,8 +36,11 @@
   .menu + .dusk { position: absolute; }
   html:root:has(.menu.open) { background-color: color-mix(in srgb, var(--strip) 74%, var(--menu-deep)); }
 
-  /* Safari cuts a page change off above its bar, and gives both strips the same colour while the boat crosses. */
-  html:root:root.passing { background-color: var(--paper); transition-duration: var(--quick); }
+  /* The strip goes from the colour of the last page to that of the next one while the boat crosses. */
+  html:root:root.turning { transition: none; animation: tide 1.2s .6s ease-in-out both; }
+  html:root:root.turning.crossed { animation-duration: var(--calm); animation-delay: 0s; }
+  .holding { animation-play-state: paused !important; }
+  @keyframes tide { from { background-color: var(--was); } }
 
   @media (max-aspect-ratio: 4/5) and (max-width: 500px) {
     /* The bar and the gap around it reach 60px below the largest window. */
