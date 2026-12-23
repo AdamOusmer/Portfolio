@@ -148,7 +148,10 @@ Called Path until 2026-12-23. Its files keep the old name (`src/components/path/
 
 - Every scene takes its resolution from `createFidelity` (`src/scene/fidelity.ts`): at most 1.1 million pixels on a phone (2.2 million for a scene with fine outlines), fewer only when frames really come late. No scene keeps its own rule.
 - A lake wider than the window is only drawn where the window shows it (`crop.ts`), and the loading page is told which part that is.
-- A scene draws nothing while it is off screen, and every other frame while the open menu lies over it (`waits`).
+- The finger comes first. Phones scroll by themselves and never load Lenis, and nothing may add a `touchstart`, `touchmove` or `wheel` listener that is not passive to a page that scrolls: the browser would wait for it before moving.
+- A scene draws nothing while it is off screen (`waits`). It holds still while the menu unfolds, and draws every other frame while the menu is open or folds, or while the page scrolls. The name on Home keeps every frame while it sinks, because it follows the finger.
+- Starting a scene is heavy. Ask `rested()` (`gliding.ts`) between its pieces, so that it waits for the page to stand still.
+- While something moves, write styles but do not read the layout. The menu measures once (`places`), and the boat reads the page once per scroll (`look`).
 - Arriving must not freeze: pictures are decoded from files, not from the page's images, shaders link early or aside, and brush paths are traced in a worker (`tracer.ts`).
 - The look and the motion are the same as on a computer.
 

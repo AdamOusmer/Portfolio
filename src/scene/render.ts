@@ -312,7 +312,7 @@ export function startScene({ hero, canvas, title, story, signal }: Elements) {
 
   function tick(now: number) {
     if (!visible || document.hidden || gl.isContextLost()) return;
-    if (last && fidelity.waits()) {
+    if (last && fidelity.waits(story?.moving)) {
       frame = requestAnimationFrame(tick);
       return;
     }
