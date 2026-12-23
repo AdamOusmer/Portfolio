@@ -5,6 +5,8 @@ const { cos, exp } = Math;
 const surface = .9;
 const calming = 2.2;
 const sways = 26;
+/** Bending text is slow work for a phone, so it moves at 30 steps a second. */
+const step = 1 / 30;
 
 let count = 0;
 
@@ -21,6 +23,7 @@ function waver(text: HTMLElement, signal: AbortSignal) {
   document.body.append(holder);
   text.style.filter = `url(#${id})`;
   const start = performance.now();
+  let bent = -1;
   function sway(now: number) {
     const seconds = (now - start) / 1000;
     if (signal.aborted || seconds > calming) {
@@ -28,9 +31,11 @@ function waver(text: HTMLElement, signal: AbortSignal) {
       holder.remove();
       return;
     }
+    requestAnimationFrame(sway);
+    if (seconds - bent < step - .004) return;
+    bent = seconds;
     const left = 1 - seconds / calming;
     water.setAttribute('scale', (sways * exp(-1.5 * seconds) * left * cos(seconds * 4.2)).toFixed(2));
-    requestAnimationFrame(sway);
   }
   sway(start);
 }

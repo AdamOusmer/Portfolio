@@ -1,4 +1,5 @@
 import { glsl } from '../palettes';
+import { rested } from './gliding';
 
 function assemble(gl: WebGL2RenderingContext, vertex: string, fragment: string) {
   const program = gl.createProgram()!;
@@ -44,5 +45,6 @@ export async function linkAside(gl: WebGL2RenderingContext, vertex: string, frag
   const { program, finish } = assemble(gl, vertex, fragment);
   const pending = () => !gl.isContextLost() && !gl.getProgramParameter(program, parallel!.COMPLETION_STATUS_KHR);
   while (parallel && pending()) await new Promise(resolve => setTimeout(resolve, 16));
+  await rested();
   return finish();
 }

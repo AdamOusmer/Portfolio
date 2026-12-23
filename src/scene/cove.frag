@@ -143,21 +143,27 @@ vec4 coating(vec2 at) {
 void main() {
   vec2 at = vec2(gl_FragCoord.x, size.y*density+2.*pad*density-gl_FragCoord.y)/density;
   float d = pane(at);
-  float shade = mix(.20,.34,opened)*exp(-max(0.,pane(at-vec2(0.,mix(7.,14.,opened))))/mix(8.,15.,opened))*smoothstep(-1.,2.,d);
-  shade *= smoothstep(0.,14.,min(min(at.x,at.y),min(size.x+2.*pad-at.x,size.y+2.*pad-at.y)));
+  float shade = 0.;
+  if (d > -1.) {
+    shade = mix(.20,.34,opened)*exp(-max(0.,pane(at-vec2(0.,mix(7.,14.,opened))))/mix(8.,15.,opened))*smoothstep(-1.,2.,d);
+    shade *= smoothstep(0.,14.,min(min(at.x,at.y),min(size.x+2.*pad-at.x,size.y+2.*pad-at.y)));
+  }
   float solid = smoothstep(.6,-.6,d);
   if (solid <= 0.) { paper = vec4(0.,0.,0.,shade); return; }
 
-  vec2 e = vec2(.75,0.);
-  vec2 normal = normalize(vec2(pane(at+e)-pane(at-e),pane(at+e.yx)-pane(at-e.yx))+1e-5);
   float inward = max(0.,-d);
   float bezel = mix(13.,24.,opened);
+  vec2 normal = vec2(0.);
+  if (inward < bezel) {
+    vec2 e = vec2(.75,0.);
+    normal = normalize(vec2(pane(at+e)-pane(at-e),pane(at+e.yx)-pane(at-e.yx))+1e-5);
+  }
   float slope = pow(clamp(1.-inward/bezel,0.,1.),2.2);
   vec3 color = through(at,normal,slope*mix(16.,46.,opened));
   float clearness = mix(.46,1.,smoothstep(.0,.42,opened));
   float alpha = clearness*(1.-.62*pow(clamp(1.-inward/mix(9.,13.,opened),0.,1.),1.6));
 
-  vec4 coated = coating(at-normal*slope*6.);
+  vec4 coated = opened < .98 ? coating(at-normal*slope*6.) : vec4(0.);
   color = mix(color,coated.rgb,coated.a);
   alpha = mix(alpha,1.,coated.a);
 

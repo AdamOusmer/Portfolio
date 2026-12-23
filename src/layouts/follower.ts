@@ -139,6 +139,7 @@ export function setupFollower(box: HTMLElement, signal: AbortSignal) {
 
   /** Without motion the boat stays where the page opens, and scrolls away with it. */
   function moor() {
+    if (drifting) drift.look();
     const still = drifting && reduced.matches;
     box.classList.toggle('moored', still);
     if (!still) return;
@@ -190,7 +191,10 @@ export function setupFollower(box: HTMLElement, signal: AbortSignal) {
   addEventListener('focusout', () => requestAnimationFrame(resume), { signal });
   addEventListener('scroll', () => {
     drift.release();
-    if (drifting) quietFor = 0;
+    if (drifting) {
+      drift.look();
+      quietFor = 0;
+    }
     resume();
     if (present) touch(document.elementFromPoint(mouse.x, mouse.y));
   }, { passive: true, signal });

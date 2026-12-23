@@ -1,3 +1,5 @@
+import { gliding } from './gliding';
+
 const { min, max, sqrt } = Math;
 /** Most pixels on a phone. A scene with fine outlines may ask for more. */
 const phone = 1_100_000;
@@ -27,9 +29,14 @@ export function createJudge() {
   };
 }
 
+/** How long the menu takes to unfold or fold, in milliseconds. */
+const morph = 450;
+
 let covered = false;
+let turned = -Infinity;
 /** Tells the scenes that the open menu lies over them. */
-export function cover(open: boolean) { covered = open; }
+export function cover(open: boolean) { [covered, turned] = [open, performance.now()]; }
+const morphing = () => performance.now() - turned < morph;
 
 /** What one scene learns about the device holds for the whole visit. */
 const judge = createJudge();
@@ -41,9 +48,11 @@ export function createFidelity(most: number, refit: () => void, handheld = phone
   let used = shared;
   let skipped = false;
   return {
-    /** On a phone the scene behind the open menu draws every other frame, so that the menu itself stays smooth. Ask this first in a frame, and leave that frame alone when it is true. */
-    waits() {
-      skipped = covered && coarse.matches && !skipped;
+    /** On a phone the menu and the scrolling go first: a scene holds still while the menu unfolds, and draws every other frame while the menu is open or folds, or the page scrolls. Ask this first in a frame, and leave that frame alone when it is true. `follows` is for a scene that itself moves with the scrolling. */
+    waits(follows = false) {
+      if (!coarse.matches) return false;
+      if (covered && morphing()) return true;
+      skipped = (covered || morphing() || gliding() && !follows) && !skipped;
       return skipped;
     },
     scale(wide: number, tall: number) {
@@ -51,7 +60,7 @@ export function createFidelity(most: number, refit: () => void, handheld = phone
       return min(devicePixelRatio, sqrt((coarse.matches ? min(handheld, most) : most) * used / max(1, wide * tall)));
     },
     feel(seconds: number) {
-      if (covered && coarse.matches) return;
+      if (coarse.matches && (covered || morphing() || gliding())) return;
       shared = judge(seconds);
       if (shared !== used) refit();
     },

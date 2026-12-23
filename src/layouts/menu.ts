@@ -53,6 +53,9 @@ export function setupMenu(header: HTMLElement) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const isOpen = () => header.classList.contains('open');
   let cove: Awaited<ReturnType<typeof createCove>> = null;
+  /** Whether the elements already have the shape the glass rests in. */
+  let dressed = false;
+  let places = { button: { left: 0, top: 0, right: 0, bottom: 0 }, pad: 0, list: 0 };
   let pane = measure();
   let openedAt = 0;
   let frame = 0;
@@ -64,6 +67,8 @@ export function setupMenu(header: HTMLElement) {
     const full = { left: pad, top: pad, right: header.offsetWidth - pad, bottom: header.offsetHeight - pad };
     const shore = parseFloat(getComputedStyle(header).getPropertyValue('--shore'));
     cove?.fit(pad, shore, closed);
+    places = { button: closed, pad, list: menu.offsetTop };
+    dressed = false;
     return createPane(closed, full);
   }
 
@@ -73,18 +78,26 @@ export function setupMenu(header: HTMLElement) {
     const part = Math.min(1, opened / handover);
     const spare = part ? Math.ceil(Math.max(0, shape.belly) + Math.max(0, -shape.waist)) : 0;
     const [left, top] = [shape.left - spare, shape.top - spare];
-    const [right, bottom] = [toggle.offsetLeft + toggle.offsetWidth - shape.right - spare, toggle.offsetTop + toggle.offsetHeight - shape.bottom - spare];
-    paint.style.inset = [top - toggle.offsetTop, right, bottom, left - toggle.offsetLeft].map(side => `${side.toFixed(1)}px`).join(' ');
+    const { button, pad, list } = places;
+    const [right, bottom] = [button.right - shape.right - spare, button.bottom - shape.bottom - spare];
+    paint.style.inset = [top - button.top, right, bottom, left - button.left].map(side => `${side.toFixed(1)}px`).join(' ');
     paint.style.borderRadius = part ? '0' : `${shape.radius.toFixed(1)}px`;
     paint.style.clipPath = part ? polygon(shape, left, top) : '';
     paint.style.opacity = (1 - part).toFixed(3);
-    header.style.setProperty('--opened', opened.toFixed(3));
-    menu.style.clipPath = polygon(shape, menu.offsetLeft, menu.offsetTop);
+    toggle.style.setProperty('--opened', opened.toFixed(3));
+    menu.style.clipPath = polygon(shape, pad, list);
     glass.style.visibility = canvas.style.visibility = part ? '' : 'hidden';
   }
 
   function draw() {
     const shape = pane.shape();
+    const still = pane.still();
+    if (!still || !dressed) dress(shape);
+    dressed = still;
+    cove?.draw(shape, pane.opened());
+  }
+
+  function dress(shape: Shape) {
     coat(shape);
     const spare = lens.spare;
     const [x, y] = [Math.floor(shape.left - spare), Math.floor(shape.top - spare)];
@@ -92,7 +105,6 @@ export function setupMenu(header: HTMLElement) {
     Object.assign(glass.style, { left: `${x}px`, top: `${y}px`, width: `${width}px`, height: `${height}px`, clipPath: polygon(shape, x, y) });
     const box = { x: shape.left - x, y: shape.top - y, width: shape.right - shape.left, height: shape.bottom - shape.top };
     for (const [name, value] of Object.entries(box)) map.setAttribute(name, value.toFixed(1));
-    cove?.draw(shape, pane.opened());
   }
 
   function tick(now: number) {
@@ -105,6 +117,8 @@ export function setupMenu(header: HTMLElement) {
       cove?.settle();
     } else {
       pane.advance(seconds);
+      // Exactly closed, the glass is hidden, and no longer blurs the page that scrolls below it.
+      if (pane.still()) pane.settle();
       cove?.advance(seconds);
     }
     draw();
@@ -142,6 +156,7 @@ export function setupMenu(header: HTMLElement) {
     toggle.setAttribute('aria-expanded', String(open));
     menu.inert = !open;
     openedAt = scrollY;
+    dressed = false;
     pane.turn(open);
     cove?.turn(open);
     cove?.shine(null);

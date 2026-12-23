@@ -3,6 +3,7 @@ import { shapes } from '../clouds';
 import { createClouds, loadClouds } from './clouds';
 import fragment from './cove.frag?raw';
 import { download } from './download';
+import { createFidelity } from './fidelity';
 import { follow, type Spring } from './motion';
 import type { Edges, Shape } from './pane';
 import { linkAside } from './program';
@@ -15,6 +16,8 @@ const firstRise = .3;
 const layer = 400;
 const mostDrawings = 8;
 const resting = { x: -.55, y: -.83 };
+/** How far the shadow of the glass reaches, in pixels. */
+const shadow = 80;
 
 const spring = (value: number): Spring => ({ value, velocity: 0 });
 
@@ -60,6 +63,17 @@ export async function createCove(canvas: HTMLCanvasElement, drawings: HTMLImageE
   let toward = resting;
   let skyHeight = 0;
   let metrics = { pad: 0, shore: 0, density: 1, origin: [0, 0] };
+  const fidelity = createFidelity(Infinity, () => {});
+
+  function resize() {
+    const { clientWidth, clientHeight } = canvas;
+    const { pad, shore } = metrics;
+    const density = Math.min(coarse.matches ? 2 : 2.5, fidelity.scale(clientWidth, clientHeight));
+    const [width, height] = [clientWidth, clientHeight].map(value => Math.round(value * density));
+    if (canvas.width !== width || canvas.height !== height) Object.assign(canvas, { width, height });
+    skyHeight = Math.round(Math.min((clientWidth - pad * 2) * 1.08 * .643, shore * 1.28) * density);
+    metrics.density = density;
+  }
 
   function texture(unit: number, kind: GLenum, upload: () => void) {
     gl.activeTexture(gl.TEXTURE0 + unit);
@@ -136,7 +150,11 @@ export async function createCove(canvas: HTMLCanvasElement, drawings: HTMLImageE
     gl.uniform1i(uniform('figures'), figures.length);
     gl.uniform1fv(uniform('rise'), rises.map(({ value }) => value));
     gl.uniform4fv(uniform('habit'), figures.flatMap(({ habit }) => habit));
+    const [x, y] = [Math.floor((left - shadow) * density), Math.floor(canvas.height - (bottom + shadow) * density)];
+    gl.enable(gl.SCISSOR_TEST);
+    gl.scissor(x, y, Math.ceil((right + shadow) * density) - x, Math.ceil(canvas.height - (top - shadow) * density) - y);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.disable(gl.SCISSOR_TEST);
   }
 
   return {
@@ -146,13 +164,11 @@ export async function createCove(canvas: HTMLCanvasElement, drawings: HTMLImageE
     still: () => !open && pan.value > .998 && rises.every(({ value }) => value < .002)
       && Math.hypot(light.x.value - toward.x, light.y.value - toward.y) < .01,
     fit(pad: number, shore: number, button: Edges) {
-      const density = Math.min(devicePixelRatio, coarse.matches ? 2 : 2.5);
-      const [width, height] = [canvas.clientWidth, canvas.clientHeight].map(value => Math.round(value * density));
-      if (canvas.width !== width || canvas.height !== height) Object.assign(canvas, { width, height });
-      skyHeight = Math.round(Math.min((canvas.clientWidth - pad * 2) * 1.08 * .643, shore * 1.28) * density);
-      metrics = { pad, shore, density, origin: [(button.left + button.right) / 2, (button.top + button.bottom) / 2] };
+      metrics = { ...metrics, pad, shore, origin: [(button.left + button.right) / 2, (button.top + button.bottom) / 2] };
+      resize();
     },
     turn(opening: boolean) {
+      if (opening) resize();
       open = opening;
       openFor = 0;
       pointed = null;

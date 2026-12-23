@@ -7,6 +7,7 @@ import { opening } from '../opening/opening';
 import { close, createClouds, loadClouds, viewOf, type Art } from './clouds';
 import { cropTo, type Crop } from './crop';
 import { createFidelity } from './fidelity';
+import { rested } from './gliding';
 import fragment from './harbor.frag?raw';
 import { createHull } from './hull';
 import { settle } from './motion';
@@ -35,9 +36,12 @@ async function prepare(gl: WebGL2RenderingContext, box: HTMLElement, art: Art, t
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   const water = await linkAside(gl, vertex, `precision highp float;\n#pragma palette\n${breeze}${sunlight}${wash}${fragment}`);
   const ripples = createRipples(gl);
+  await rested();
   const clouds = createClouds(gl, { twirl, view: () => viewOf(box) });
+  await rested();
   clouds.hang(art);
   close(art);
+  await rested();
 
   gl.activeTexture(gl.TEXTURE0 + units.boat);
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
@@ -60,6 +64,7 @@ export async function startHarbor(box: HTMLElement, shape: Shape, twirl: boolean
   if (opens) sketchLake(box, shape, fades).catch(console.error);
   await Promise.all([image.decode(), boat.decode()]);
   const art = await loadClouds(shape, image, opens ? opening.arrive : undefined);
+  await rested();
   if (signal.aborted) return;
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
