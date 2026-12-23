@@ -13,4 +13,5 @@ html:root.fresh { --strokes: none; }
 html:root.morning:has(.prose) {
   --morning: color-mix(in srgb, var(--sky-high) 32%, var(--sheet-paper));
   background: linear-gradient(var(--morning) 0 0) var(--strip, var(--morning));
+  background-blend-mode: normal;
 }
