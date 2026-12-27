@@ -8,7 +8,7 @@ import { settled } from '../layouts/settled';
 import { opening } from '../opening/opening';
 import { close, createClouds, loadClouds, viewOf } from './clouds';
 import { createFidelity } from './fidelity';
-import { rested } from './gliding';
+import { rested, turn } from './gliding';
 import fragment from './lake.frag?raw';
 import { settle } from './motion';
 import { createPassage } from './passage';
@@ -44,7 +44,7 @@ export async function startLake(box: HTMLElement, shape: Shape, twirl: boolean, 
   const standing = stand?.querySelector<HTMLImageElement>(':scope > img');
   await Promise.all([image.decode(), standing?.decode()]);
   const [painting, figure] = await Promise.all([loadClouds(shape, image, opens ? opening.arrive : undefined), standing && upright(standing)]);
-  await rested();
+  await (opens ? rested() : turn());
   if (signal.aborted) return;
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');

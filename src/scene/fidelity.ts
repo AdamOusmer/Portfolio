@@ -40,6 +40,9 @@ export function cover(open: boolean) { [covered, turned] = [open, performance.no
 let sailing = false;
 /** Tells the scenes that the boat is crossing to their page. */
 export function cross(sails: boolean) { sailing = sails; }
+let posing = false;
+/** Has the scenes draw in the next frame, whatever they wait for, because their picture is taken. */
+export function pose(poses: boolean) { posing = poses; }
 const morphing = () => performance.now() - turned < morph;
 
 /** What one scene learns about the device holds for the whole visit. */
@@ -54,7 +57,7 @@ export function createFidelity(most: number, refit: () => void, handheld = phone
   return {
     /** On a phone the menu and the scrolling go first: a scene holds still while the menu unfolds, and draws every other frame while the menu is open or folds, the page scrolls or the boat crosses. Ask this first in a frame, and leave that frame alone when it is true. `follows` is for a scene that itself moves with the scrolling. */
     waits(follows = false) {
-      if (!coarse.matches) return false;
+      if (!coarse.matches || posing) return false;
       if (covered && morphing()) return true;
       skipped = (covered || morphing() || sailing || gliding() && !follows) && !skipped;
       return skipped;

@@ -21,3 +21,12 @@ export async function rested() {
   do await new Promise(resolve => setTimeout(resolve, gliding() ? glide / 2 : 0));
   while (gliding());
 }
+
+/** The time between two scenes that start, in milliseconds. */
+const apart = 120;
+let line: Promise<unknown> = Promise.resolve();
+/** Lets the scenes of a page start one after another, so that they never stop it all at once. */
+export function turn() {
+  line = line.then(() => new Promise(resolve => setTimeout(resolve, apart))).then(rested);
+  return line;
+}

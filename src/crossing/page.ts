@@ -21,6 +21,10 @@ export function onVisit<Found extends HTMLElement>(selector: string, setup: (fou
   document.addEventListener('astro:after-swap', run);
 }
 
+let sails: Promise<unknown> = Promise.resolve();
+/** Lets the boat set off before the scripts of the next page start, because the heavy ones stop the page for a moment. */
+export function letSail(off: Promise<unknown>) { sails = off; }
+
 /** Sets up what `selector` finds, now and on each page the router brings in. `signal` aborts when that page leaves. */
 export function onPage<Found extends HTMLElement>(selector: string, setup: (found: Found, signal: AbortSignal) => void) {
   let seen: HTMLElement | undefined;
@@ -31,5 +35,5 @@ export function onPage<Found extends HTMLElement>(selector: string, setup: (foun
     if (found) setup(found, leaving.signal);
   }
   run();
-  document.addEventListener('astro:page-load', run);
+  document.addEventListener('astro:page-load', () => sails.then(run));
 }
