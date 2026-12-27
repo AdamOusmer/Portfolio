@@ -38,7 +38,7 @@ import Boat from '../ui/drawings/Boat.astro';
   .after-boat .harbor .boat { animation: rock 3s ease-in-out both !important; }
   .berthing .harbor .boat:not(.mirrored) { view-transition-name: boat; }
   .holding body, .holding body * { animation-play-state: paused !important; }
-  .holding::view-transition-group(*), .holding::view-transition-old(*), .holding::view-transition-new(*) { animation-play-state: paused !important; }
+  .holding::view-transition-group(*), .holding::view-transition-image-pair(*), .holding::view-transition-old(*), .holding::view-transition-new(*), .holding .crossing-foot::before { animation-play-state: paused !important; }
 
   .crossed .surface { animation: none; }
   @media (prefers-reduced-motion: no-preference) {
@@ -48,11 +48,25 @@ import Boat from '../ui/drawings/Boat.astro';
     ::view-transition-new(arriving) { animation: arrive .55s .12s var(--ease-surface) both; }
 
     .passing::view-transition-group(root) { animation: none; }
-    .passing::view-transition-old(root) { mix-blend-mode: normal; animation: none; }
-    .passing::view-transition-new(root) {
+    .passing::view-transition-new(root) { mix-blend-mode: normal; animation: none; }
+    /* A mask that moves is painted again on every frame, which phones cannot keep up with. So the mask stands still in a pane, the pane moves, and the picture in it moves back by as much. Chrome also repaints it when its image shares a declaration with a `var()`, so the position has its own. */
+    .passing::view-transition-group(page) { z-index: 1; animation: none; }
+    .passing::view-transition-image-pair(page), .passing.turning .crossing-foot::before {
+      --down: max(0px, var(--shift, 0px));
+      --up: max(0px, -1 * var(--shift, 0px));
+      position: absolute;
+      inset: calc(var(--from-top, 0px) - var(--down)) auto auto 90vw;
+      width: 198vw;
+      height: calc(var(--pane, 100lvh) + var(--down) + var(--up));
+      mask: url('../assets/crossing/pane.webp') no-repeat 0 0 / 198vw 300vh;
+      mask-position: 0 calc(var(--sea) + var(--down) - var(--pane-top, 0px) - 150vh);
+      animation: clear 2.4s cubic-bezier(.4, .15, .55, .9) both;
+    }
+    .passing::view-transition-old(page) {
+      inset: calc(max(0px, var(--shift, 0px)) - var(--from-top, 0px)) auto auto -90vw;
+      width: 100vw;
       mix-blend-mode: normal;
-      mask: url('../assets/crossing/wake.webp') no-repeat 0 calc(var(--sea) - 150vh) / 180vw 300vh;
-      animation: unveil 2.4s cubic-bezier(.4, .15, .55, .9) both;
+      animation: stay 2.4s cubic-bezier(.4, .15, .55, .9) both;
     }
     .passing::view-transition-group(trail) { z-index: 3; animation: none; }
     .passing::view-transition-new(trail) { animation: none; }
@@ -62,6 +76,9 @@ import Boat from '../ui/drawings/Boat.astro';
     .passing::view-transition-group(menu) { z-index: 5; }
     .passing .crossing-boat .rocking { animation: pitch 2.4s ease-in-out both; }
   }
+  @supports not (-webkit-touch-callout: none) {
+    .passing.departing { view-transition-name: page; }
+  }
   /* Safari cuts a page change off above its bar. So on iOS the next page takes no part in it: it lies there in full, under a picture of the last page that the boat takes away. */
   @supports (-webkit-touch-callout: none) {
     :root { view-transition-name: none; }
@@ -70,15 +87,12 @@ import Boat from '../ui/drawings/Boat.astro';
     ::view-transition-group(page) { animation: none; }
     @media (prefers-reduced-motion: no-preference) {
       .crossed main .content { animation: arrive .55s .12s var(--ease-surface) both; }
-      .passing::view-transition-old(page) {
-        mix-blend-mode: normal;
-        mask: linear-gradient(#000 0 0), url('../assets/crossing/wake.webp') no-repeat 0 calc(var(--from) + var(--sea) - 150vh) / 180vw 300vh;
-        mask-composite: subtract;
-        animation: clear 2.4s cubic-bezier(.4, .15, .55, .9) both;
-      }
+      .passing { --from-top: var(--from); }
       /* The picture stops above the bar. Behind the bar the last page goes on as its plain colour. */
       .passing.turning .crossing-foot {
-        --from: calc(-100 * var(--svh));
+        --from-top: 0px;
+        --pane: 100%;
+        --pane-top: calc(100 * var(--svh));
         display: block;
         position: absolute;
         top: calc(100 * var(--svh));
@@ -86,27 +100,25 @@ import Boat from '../ui/drawings/Boat.astro';
         z-index: 3;
         width: 100%;
         height: var(--behind);
-        background: var(--under);
-        mask: linear-gradient(#000 0 0), url('../assets/crossing/wake.webp') no-repeat 0 calc(var(--from) + var(--sea) - 150vh) / 180vw 300vh;
-        mask-composite: subtract;
-        animation: clear 2.4s cubic-bezier(.4, .15, .55, .9) both;
+        overflow: hidden;
         pointer-events: none;
       }
+      .passing.turning .crossing-foot::before { content: ''; background: var(--under); }
     }
   }
   @keyframes clear {
-    from { mask-position: 0 0, -188vw calc(var(--from) + var(--sea) - 150vh); }
-    to { mask-position: 0 0, 0 calc(var(--from) + var(--sea) + var(--shift, 0px) - 150vh); }
+    from { transform: translate(-188vw, 0); }
+    to { transform: translate(0, var(--shift, 0px)); }
+  }
+  @keyframes stay {
+    from { transform: translate(188vw, 0); }
+    to { transform: translate(0, calc(-1 * var(--shift, 0px))); }
   }
   @keyframes leave { to { opacity: 0; } }
   @keyframes arrive { from { opacity: 0; transform: translateY(20px); } }
   @keyframes cross {
     from { transform: translate(-34vw, calc(var(--sea) + 3vh - var(--crossing-hull) * var(--boat-tall))); }
     to { transform: translate(154vw, calc(var(--sea) + var(--shift, 0px) + 3vh - var(--crossing-hull) * var(--boat-tall))); }
-  }
-  @keyframes unveil {
-    from { mask-position: -188vw calc(var(--sea) - 150vh); }
-    to { mask-position: 0 calc(var(--sea) + var(--shift, 0px) - 150vh); }
   }
   @keyframes pitch { 0% { rotate: -3deg; } 40% { rotate: 2.5deg; } 75% { rotate: -2deg; } to { rotate: 1deg; } }
 </style>

@@ -7,13 +7,18 @@ const chance = (from: number, to: number) => from + Math.random() * (to - from);
 /** The middle of the boat, at its waterline. */
 export type Spot = () => { x: number; y: number } | null;
 
-/** Paints the water behind the paper boat. The marks stay where the boat left them, spread as far down as `room` allows, and fade. */
-export function leaveTrail(canvas: HTMLCanvasElement, hull: number, room: number, spot: Spot) {
+/** Paints the water behind the paper boat. The marks stay where the boat left them, spread as far down as `room` allows, and fade. The canvas is only as tall as the water between both `lines` needs. */
+export function leaveTrail(canvas: HTMLCanvasElement, hull: number, room: number, lines: number[], spot: Spot) {
   const pen = canvas.getContext('2d')!;
   const scale = Math.min(devicePixelRatio, 1.5);
   const [width, height] = [innerWidth, innerHeight];
+  const spread = Math.min(room, height * .095);
+  const above = Math.floor(Math.min(...lines) - height * .02 - hull * .16);
+  const tall = Math.ceil(Math.max(...lines) + spread * 1.1 + hull * .16) - above;
+  canvas.style.top = `${above}px`;
+  canvas.style.height = `${tall}px`;
   canvas.width = Math.round(width * scale);
-  canvas.height = Math.round(height * scale);
+  canvas.height = Math.round(tall * scale);
   canvas.hidden = false;
   const marks: Mark[] = [];
   let reached = -Infinity;
@@ -41,14 +46,14 @@ export function leaveTrail(canvas: HTMLCanvasElement, hull: number, room: number
   }
 
   function draw(now: number) {
-    pen.setTransform(scale, 0, 0, scale, 0, 0);
-    pen.clearRect(0, 0, width, height);
+    pen.setTransform(scale, 0, 0, scale, 0, -above * scale);
+    pen.clearRect(0, above, width, tall);
     for (const { x, y, born, lane, long, thick, light, sway } of marks) {
       const age = now - born;
       if (age > lasts) continue;
       const apart = 1 - Math.exp(-age * 1.9);
       const down = lane > 0;
-      const deep = lane * apart * (down ? Math.min(room, height * .095) : height * .014);
+      const deep = lane * apart * (down ? spread : height * .014);
       const near = down ? 1 + apart * lane * 1.6 : 1 - apart * .45;
       const fade = Math.min(1, .25 + age * 26) * (1 - age / lasts) ** 1.5 * light;
       const reach = hull * .06 * long * near * (1 + age * .8);

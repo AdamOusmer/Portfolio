@@ -36,6 +36,10 @@ let covered = false;
 let turned = -Infinity;
 /** Tells the scenes that the open menu lies over them. */
 export function cover(open: boolean) { [covered, turned] = [open, performance.now()]; }
+
+let sailing = false;
+/** Tells the scenes that the boat is crossing to their page. */
+export function cross(sails: boolean) { sailing = sails; }
 const morphing = () => performance.now() - turned < morph;
 
 /** What one scene learns about the device holds for the whole visit. */
@@ -48,11 +52,11 @@ export function createFidelity(most: number, refit: () => void, handheld = phone
   let used = shared;
   let skipped = false;
   return {
-    /** On a phone the menu and the scrolling go first: a scene holds still while the menu unfolds, and draws every other frame while the menu is open or folds, or the page scrolls. Ask this first in a frame, and leave that frame alone when it is true. `follows` is for a scene that itself moves with the scrolling. */
+    /** On a phone the menu and the scrolling go first: a scene holds still while the menu unfolds, and draws every other frame while the menu is open or folds, the page scrolls or the boat crosses. Ask this first in a frame, and leave that frame alone when it is true. `follows` is for a scene that itself moves with the scrolling. */
     waits(follows = false) {
       if (!coarse.matches) return false;
       if (covered && morphing()) return true;
-      skipped = (covered || morphing() || gliding() && !follows) && !skipped;
+      skipped = (covered || morphing() || sailing || gliding() && !follows) && !skipped;
       return skipped;
     },
     scale(wide: number, tall: number) {
@@ -60,7 +64,7 @@ export function createFidelity(most: number, refit: () => void, handheld = phone
       return min(devicePixelRatio, sqrt((coarse.matches ? min(handheld, most) : most) * used / max(1, wide * tall)));
     },
     feel(seconds: number) {
-      if (coarse.matches && (covered || morphing() || gliding())) return;
+      if (coarse.matches && (covered || morphing() || sailing || gliding())) return;
       shared = judge(seconds);
       if (shared !== used) refit();
     },

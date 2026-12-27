@@ -1,9 +1,10 @@
 import type { TransitionBeforePreparationEvent } from 'astro:transitions/client';
-import wake from '../assets/crossing/wake.webp';
+import pane from '../assets/crossing/pane.webp';
 import { canon } from '../i18n';
 import { settled } from '../layouts/settled';
 import { opening } from '../opening/opening';
-import { prepareBerth } from './berth';
+import { cross } from '../scene/fidelity';
+import { clock, prepareBerth, sailed } from './berth';
 import { leaveTrail, type Spot } from './trail';
 
 declare global { interface Window { crossing?: Promise<void> } }
@@ -66,7 +67,7 @@ function decode(image: HTMLImageElement) {
 }
 const boats = () => Promise.all([...document.querySelectorAll<HTMLImageElement>('.crossing-boat img, .harbor .boat')].map(decode));
 let art: Promise<unknown> | undefined;
-const fetchArt = () => art ??= Promise.all([boats(), decode(Object.assign(new Image(), { src: wake.src }))]).catch(() => { art = undefined; });
+const fetchArt = () => art ??= Promise.all([boats(), decode(Object.assign(new Image(), { src: pane.src }))]).catch(() => { art = undefined; });
 
 /** The colour of the page at a height of the window, where `dark` names the parts that are not pale. */
 function groundAt(y: number, dark: string) {
@@ -92,23 +93,26 @@ function dress(sea: number) {
   root.classList.add('passing');
   root.style.setProperty('--sea', `${sea}px`);
 }
-function undress() {
+/** Takes away what a crossing has set up, also when a visitor moves on before the boat has arrived. */
+function clear() {
+  find('.crossing-boat')!.hidden = true;
   root.classList.remove('passing', 'holding', 'berthing');
   for (const trait of ['--sea', '--shift']) root.style.removeProperty(trait);
+  cross(false);
   settle();
 }
 
 /** The boat that crosses, and how it sets off. Contact has a boat of its own, which sails in and stays. */
-function board(sea: number): { hull: number; spot: Spot; sail?: () => void } {
+function board(sea: number): { hull: number; sail: (shift: number) => Spot } {
   const [own, mirrored] = document.querySelectorAll<HTMLElement>('.harbor .boat');
   if (own && mirrored && inView(own)) {
     root.classList.add('berthing');
+    const berth = prepareBerth(own, mirrored, sea + innerHeight * .03, draft);
     return {
       hull: own.offsetWidth,
-      sail: prepareBerth(own, mirrored, sea + innerHeight * .03, draft),
-      spot() {
-        const { left, top, width, height } = own.getBoundingClientRect();
-        return { x: left + width / 2, y: top + height * (1 - draft) };
+      sail() {
+        berth.sail();
+        return berth.spot;
       },
     };
   }
@@ -117,11 +121,18 @@ function board(sea: number): { hull: number; spot: Spot; sail?: () => void } {
   const { offsetWidth: hull, offsetHeight } = boat;
   return {
     hull,
-    spot() {
-      const { transform } = getComputedStyle(root, '::view-transition-group(boat)');
-      if (!transform.startsWith('matrix')) return null;
-      const { m41, m42 } = new DOMMatrix(transform);
-      return { x: m41 + hull / 2, y: m42 + offsetHeight / 2 };
+    /** Follows the clock of `cross` in Crossing.astro: asking the browser for the place of the boat makes it work out the whole page again. */
+    sail(shift) {
+      const voyage = document.getAnimations().find(animation => animation instanceof CSSAnimation && animation.animationName === 'cross');
+      const { m41, m42 } = new DOMMatrix(getComputedStyle(root, '::view-transition-group(boat)').transform);
+      const time = clock(voyage);
+      const way = 1.88 * innerWidth;
+      return () => {
+        const since = time();
+        if (since === null) return null;
+        const part = sailed(since);
+        return { x: m41 + way * part + hull / 2, y: m42 + shift * part + offsetHeight / 2 };
+      };
     },
   };
 }
@@ -144,11 +155,13 @@ export function setupCrossing() {
     const journey = ++latest;
     const load = event.loader;
     wipeTrail();
+    cross(false);
     if (reduced.matches) return;
     if (withinBlog(event)) {
       event.loader = async () => {
         await load();
         if (journey !== latest) return;
+        clear();
         name('leaving', event.from, event);
         last = farewell();
         root.classList.add('departing');
@@ -158,8 +171,7 @@ export function setupCrossing() {
     event.loader = async () => {
       await Promise.all([load(), fetchArt()]);
       if (journey !== latest || event.defaultPrevented) return;
-      undress();
-      find('.crossing-boat')!.hidden = true;
+      clear();
       sea = horizon();
       last = farewell();
       dress(sea);
@@ -200,15 +212,22 @@ export function setupCrossing() {
     document.addEventListener('astro:page-load', async () => {
       await Promise.all([drawn(), boats().catch(() => {})]);
       if (journey !== latest) return;
-      root.style.setProperty('--shift', `${horizon() - sea}px`);
+      const shift = horizon() - sea;
+      const below = room();
+      root.style.setProperty('--shift', `${shift}px`);
+      // The pane is painted in its final size while everything still stands.
+      await frame();
+      await frame();
+      if (journey !== latest) return;
+      const spot = boat.sail(shift);
       root.classList.remove('holding');
-      boat.sail?.();
-      wipeTrail = leaveTrail(find('.crossing-trail') as HTMLCanvasElement, boat.hull, room(), boat.spot);
+      cross(true);
+      const water = sea + innerHeight * .03;
+      wipeTrail = leaveTrail(find('.crossing-trail') as HTMLCanvasElement, boat.hull, below, [water, water + shift], spot);
     }, { once: true });
     viewTransition.finished.finally(() => {
       if (journey !== latest) return;
-      find('.crossing-boat')!.hidden = true;
-      undress();
+      clear();
     }).catch(() => {});
   });
 

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { approach } from './berth';
+import { approach, sailed, whereabouts } from './berth';
 
 for (const berth of [.3, .56, .7]) test(`the boat glides to a stop at ${berth}`, () => {
   const path = approach(berth);
@@ -13,4 +13,18 @@ for (const berth of [.3, .56, .7]) test(`the boat glides to a stop at ${berth}`,
     expect(speed).toBeLessThanOrEqual(speeds[fastest + index]);
     expect(speed).toBeGreaterThan(speeds[fastest + index] * .7);
   });
+});
+
+test('the trail follows the boat to its berth', () => {
+  const path = approach(.56);
+  for (const { time, x } of path) expect(whereabouts(path, time)).toBeCloseTo(x);
+  expect(whereabouts(path, 0)).toBe(-.22);
+  expect(whereabouts(path, 60)).toBe(.56);
+});
+
+test('a crossing boat starts and ends with its animation', () => {
+  expect(sailed(0)).toBeCloseTo(0);
+  expect(sailed(1.2)).toBeGreaterThan(.4);
+  expect(sailed(2.4)).toBeCloseTo(1);
+  expect(sailed(9)).toBeCloseTo(1);
 });

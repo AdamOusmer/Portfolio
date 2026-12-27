@@ -191,6 +191,7 @@ Nothing repaints for no reason. At rest a page has no style or layout work at al
 
 - `ClientRouter` changes the pages, and a paper boat sails across the water and draws the next page behind it (`Crossing.astro`, `src/crossing/`). It leaves short flecks of water that spread and fade, never two solid lines.
 - The boat sails on the waterline of both pages: `--shore`, plus `--tilt` where a scene moves it. It leaves once the new scene is painted, or after 0.7 seconds.
+- While the boat crosses, only `transform` moves, so that the graphics chip does the work and a busy page cannot hold the boat back. Never animate a mask: phones paint it again on every frame. The brushed edge is one still mask (`pane.webp`, baked from the wake by `studio/crossing/bake.mjs`) on a pane that moves, and the picture inside moves back by as much. The trail is drawn on a strip along the waterline and knows the way of the boat by its clock (`sailed`), never by asking the browser. On phones the new scene draws every other frame until the boat is gone, and those frames do not count for its resolution.
 - On the way to Contact the page's own boat makes the crossing: it slows down and stops at its berth, while the page goes on being drawn (`berth.ts`). No second boat arrives.
 - From one blog page to another there is no boat. Only the opened post's cover travels, the old text leaves first, then the new page rises. Painted scenes start once that is over.
 - Under reduced motion, and in browsers without view transitions, pages change at once.
