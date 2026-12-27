@@ -38,8 +38,8 @@
 
   /* The strip goes from the colour of the last page to that of the next one while the boat crosses, in few steps because each one repaints the page. */
   html:root:root.turning { transition: none; animation: tide 1.2s .6s steps(12, jump-none) both; }
-  html:root:root.turning.crossed { animation-duration: var(--calm); animation-delay: 0s; }
-  .holding { animation-play-state: paused !important; }
+  /* Between blog pages it keeps step with the picture that dissolves (`leave` in Crossing.astro): the same time and curve, in ten steps. */
+  html:root:root.turning.crossed { animation-duration: .42s; animation-delay: 0s; animation-timing-function: linear(0.01 0% 10%, 0.05 10% 20%, 0.14 20% 30%, 0.26 30% 40%, 0.42 40% 50%, 0.58 50% 60%, 0.74 60% 70%, 0.86 70% 80%, 0.95 80% 90%, 1 90% 100%); }
   @keyframes tide { from { background-color: var(--was); } }
 
   @media (max-aspect-ratio: 4/5) and (max-width: 500px) {

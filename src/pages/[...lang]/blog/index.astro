@@ -40,6 +40,9 @@ const posts = await newestFirst();
   :global(.opening) .content { opacity: 0; }
   h1 { margin: 0; color: var(--sky-ink); font-size: clamp(56px, 7vw, 112px); font-family: var(--display); font-weight: 400; line-height: 1; letter-spacing: -.02em; }
   ul { display: grid; gap: 44px clamp(20px, 2.4vw, 32px); margin: clamp(28px, 6 * var(--svh), 64px) 0 0; padding: 0; list-style: none; }
-  ul :global(.cover) { box-shadow: var(--aura); }
+  /* The glow is not on the cover itself: it would be part of the picture that travels to the post, as a square edge around it. */
+  li { position: relative; }
+  li::before { content: ''; position: absolute; inset: 0 0 auto; aspect-ratio: 16 / 9; border-radius: var(--corner-l); box-shadow: var(--aura); transition: opacity var(--calm) var(--ease-surface); }
+  :global(.turning) li:has(:global(.travelling))::before { opacity: 0; transition: none; }
   @media (min-width: 700px) { ul { grid-template-columns: repeat(2, 1fr); } }
 </style>

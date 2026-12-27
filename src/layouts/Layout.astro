@@ -143,7 +143,9 @@ const locale = { en: 'en_US', fr: 'fr_CA' } as const;
   body { position: relative; margin: 0; }
   @media (prefers-reduced-motion: no-preference) {
     ::view-transition-group(*) { animation-duration: var(--calm); animation-timing-function: var(--ease-glide); }
-    ::view-transition-group(sky), ::view-transition-group(.cover) { overflow: clip; }
+    ::view-transition-group(sky) { overflow: clip; }
+    /* Safari leaves the round corners out of the picture it takes of a cover, so its frame cuts them. */
+    ::view-transition-group(.cover), ::view-transition-old(.cover), ::view-transition-new(.cover) { overflow: clip; border-radius: var(--corner-l); corner-shape: squircle; }
     ::view-transition-old(.cover), ::view-transition-new(.cover) { height: 100%; object-fit: cover; }
   }
 </style>
